@@ -393,6 +393,7 @@ const saveOwner=()=>song?saveSong(song):S.set('book:'+curBook,owner);
 /* ================= shell ================= */
 const hdr=document.getElementById('hdr'),main=document.getElementById('main'),nav=document.getElementById('nav');
 function paintNav(){
+  stopTools();   /* tuner and metronome belong to the Tools screen: any screen change stops them */
   const items=[['songs','Songs','♪'],['lists','Lists','☰']]
     .concat(books.map(b=>['book:'+b.id,b.name,b.icon||'⌗']))
     .concat([['tools','Tools','◎']]);
@@ -1357,7 +1358,9 @@ function ytSpeeds(frame){
 }
 const ytFrame=it=>`<div class="vidwrap"><iframe src="https://www.youtube.com/embed/${it.vid}?enablejsapi=1&playsinline=1" title="${esc(it.name)}" allow="accelerometer;encrypted-media;picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
 /* recordings */
-let rec=null,chunks=[],tick=null;
+/* recState: 'idle' -> 'starting' (waiting for the mic) -> 'recording' -> 'saving' -> 'idle'.
+   A take is saved into the song it was started in, even if the screen changed meanwhile. */
+let rec=null,recState='idle',tick=null,recTm=null;
 function secAudio(body,s,own){
   const anchor=document.createElement('div');body.appendChild(anchor);
   if(!s.items.length){const e=document.createElement('p');e.className='note blank';e.textContent='No recordings yet.';body.insertBefore(e,anchor);}
@@ -1366,8 +1369,10 @@ function secAudio(body,s,own){
     const w=document.createElement('div');const a=document.createElement('audio');a.controls=true;
     a.preload='metadata';a.setAttribute('data-name',it.name||'');a.src=mediaURL(it.id,b.data);
     w.append(a,speeds(a),capFor(it,s));body.insertBefore(w,anchor);});
-  const rc=document.createElement('button');rc.className='btn small';rc.textContent='Record';
+  const rc=document.createElement('button');rc.className='btn small';
   const tm=document.createElement('div');tm.className='timer';
+  if(recState==='recording'){rc.textContent='Stop';rc.classList.add('live');recTm=tm;}   /* still recording from before this repaint */
+  else rc.textContent='Record';
   rc.onclick=()=>toggleRec(rc,tm,s);
   const up=document.createElement('label');up.className='file btn ghost small';
   up.innerHTML='Add from files<input type="file" accept="audio/*">';
@@ -1380,24 +1385,34 @@ function secAudio(body,s,own){
   footer(body,s,own,[rc,up]);body.appendChild(tm);
 }
 async function toggleRec(btn,tm,s){
-  if(rec&&rec.state==='recording'){rec.stop();return;}
-  try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-    chunks=[];rec=new MediaRecorder(stream);
-    rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-    rec.onstop=async()=>{
-      clearInterval(tick);stream.getTracks().forEach(t=>t.stop());
-      const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+  if(recState==='recording'){rec.stop();return;}
+  if(recState!=='idle')return;            /* mic still being asked, or the last take is being saved */
+  recState='starting';btn.textContent='Starting…';
+  let stream;
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){recState='idle';btn.textContent='Record';toast('Mic is blocked here. Record in Voice Memos, then use Add from files.');return;}
+  const chunks=[];let r;
+  try{ r=new MediaRecorder(stream); }
+  catch(e){stream.getTracks().forEach(t=>t.stop());recState='idle';btn.textContent='Record';toast('Recording is not supported here. Use Add from files.');return;}
+  rec=r;
+  r.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  r.onstop=async()=>{
+    recState='saving';clearInterval(tick);tick=null;recTm=null;stream.getTracks().forEach(t=>t.stop());
+    try{
+      const blob=new Blob(chunks,{type:r.mimeType||'audio/webm'});
       const name=prompt('Name this take','Take '+(s.items.length+1));
-      if(name===null){toast('Take discarded');repaint();return;}
+      if(name===null){toast('Take discarded');return;}
       const id=uid();
-      if(!await storeFile(id,blob)){repaint();return;}
+      if(!await storeFile(id,blob))return;
       s.items.push({id,kind:'audio',name:name.trim()||'Take'});
-      await saveOwner();toast('Take saved');repaint();};
-    rec.start();const t0=Date.now();btn.textContent='Stop';btn.classList.add('live');
-    tick=setInterval(()=>{const n=Math.floor((Date.now()-t0)/1000);
-      tm.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');},250);
-  }catch(e){toast('Mic is blocked here. Record in Voice Memos, then use Add from files.');}
+      await saveOwner();toast('Take saved');
+    }finally{recState='idle';rec=null;
+      if(song||!['songs','lists','tools'].includes(screen))repaint();}   /* do not pull her back from another screen */
+  };
+  r.start();recState='recording';recTm=tm;
+  const t0=Date.now();btn.textContent='Stop';btn.classList.add('live');
+  tick=setInterval(()=>{const n=Math.floor((Date.now()-t0)/1000);
+    if(recTm)recTm.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');},250);
 }
 
 /* ================= lists: your own groups and things to learn ================= */
@@ -1554,26 +1569,38 @@ function viewTools(bpmOpen){
   document.getElementById('im').onchange=doImport;
   showSpace();
 }
-/* --- tuner: listens and works out the pitch --- */
-let actx=null,tuning=false,tstream=null;
+/* --- tuner: listens and works out the pitch ---
+   tunerState: 'off' -> 'starting' (waiting for the mic) -> 'on' -> 'off'.
+   tunerRun changes on every stop, so a mic answer that arrives after a stop is thrown away. */
+let actx=null,tunerState='off',tunerRun=0,tstream=null;
+function stopTuner(){
+  tunerRun++;tunerState='off';
+  if(tstream){tstream.getTracks().forEach(t=>t.stop());tstream=null;}
+}
+function stopTools(){stopTuner();stopMetronome();}
 function wireTuner(){
   const btn=document.getElementById('tstart'),nEl=document.getElementById('tn'),hzEl=document.getElementById('thz'),
         needle=document.getElementById('tm'),strip=document.getElementById('ts');
   btn.onclick=async()=>{
-    if(tuning){ tuning=false;tstream&&tstream.getTracks().forEach(t=>t.stop());
+    if(tunerState==='starting')return;
+    if(tunerState==='on'){ stopTuner();
       btn.textContent='Start tuner';btn.classList.remove('live');nEl.textContent='–';nEl.className='n';
       hzEl.textContent='stopped';needle.style.left='50%';strip.querySelectorAll('span').forEach(s=>s.classList.remove('on'));return;}
+    const run=++tunerRun;tunerState='starting';btn.textContent='Starting…';
     try{
-      tstream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      if(run!==tunerRun){st.getTracks().forEach(t=>t.stop());return;}   /* stopped while the mic was being asked */
+      tstream=st;
       actx=actx||new (window.AudioContext||window.webkitAudioContext)();
       await actx.resume();
+      if(run!==tunerRun)return;
       const src=actx.createMediaStreamSource(tstream),an=actx.createAnalyser();
       an.fftSize=2048;src.connect(an);
       const buf=new Float32Array(an.fftSize);
-      tuning=true;btn.textContent='Stop tuner';btn.classList.add('live');
+      tunerState='on';btn.textContent='Stop tuner';btn.classList.add('live');
       const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
       const loop=()=>{
-        if(!tuning)return;
+        if(run!==tunerRun)return;
         an.getFloatTimeDomainData(buf);
         const f=pitch(buf,actx.sampleRate);
         if(f>0){
@@ -1587,7 +1614,9 @@ function wireTuner(){
         }
         requestAnimationFrame(loop);
       };loop();
-    }catch(e){ toast('Mic is blocked here. Open the app from your home screen and allow the microphone.'); }
+    }catch(e){
+      if(run===tunerRun){stopTuner();btn.textContent='Start tuner';}
+      toast('Mic is blocked here. Open the app from your home screen and allow the microphone.'); }
   };
 }
 function pitch(buf,rate){
@@ -1609,12 +1638,13 @@ function pitch(buf,rate){
 }
 /* --- metronome --- */
 let met=null,taps=[];
+function stopMetronome(){if(met){clearInterval(met);met=null;}}
 function wireMetronome(){
   const bEl=document.getElementById('mb'),r=document.getElementById('mr'),
         start=document.getElementById('mstart'),tap=document.getElementById('mtap'),dots=document.getElementById('mbeat');
   r.oninput=()=>{bEl.textContent=r.value;if(met)restart();};
   const restart=()=>{stop();begin();};
-  const stop=()=>{if(met){clearInterval(met);met=null;}start.textContent='Start';start.classList.remove('live');
+  const stop=()=>{stopMetronome();start.textContent='Start';start.classList.remove('live');
     dots.querySelectorAll('i').forEach(i=>i.classList.remove('on'));};
   const begin=()=>{
     actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();
