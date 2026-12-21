@@ -163,6 +163,53 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 74px);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:60;max-width:86%;text-align:center}
 #toast.show{opacity:1}
 .timer{font-family:var(--mono);color:var(--warm);text-align:center;margin-top:8px}
+.lday{display:flex;gap:22px;align-items:flex-end}
+.lday b{display:block;font-family:var(--serif);font-size:30px;line-height:1;font-weight:600}
+.lday span{font-size:12px;color:var(--soft)}
+.lweek{display:flex;gap:6px;margin-left:auto;align-items:flex-end}
+.lweek span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px}
+.lweek i{width:9px;border-radius:3px;background:var(--line);display:block}
+.lweek i.on{background:var(--accent)}
+.lstep{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;background:none;border:none;font:inherit;color:inherit;padding:7px 0;cursor:pointer}
+.lstep>b{flex:1;font-weight:500}
+.lstep:disabled{opacity:.45;cursor:default}
+.lstep .lt b,.lstep .lt span{white-space:normal}
+.lrow .lstep{flex:1;min-width:0}
+.ldots{display:flex;gap:4px}.ldots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.ldots i.on{background:var(--accent)}
+.lex:not(:empty){border-top:1px solid var(--line);margin-top:12px;padding-top:14px}
+.lread{margin:0 0 12px;max-width:62ch}
+.lh{font-family:var(--serif);font-size:18px;font-weight:600;margin:20px 0 9px}
+.lgo{display:flex;gap:16px;align-items:center}
+.lgot{flex:1;min-width:0}
+.chsvg,.lpair svg,.lstrip svg{color:var(--accent)}
+.lbig{font-family:var(--serif);font-size:46px;line-height:1.1;font-weight:600}
+.lsay{min-height:24px;margin:10px 0;font-weight:500}.lsay.ok{color:var(--accent)}.lsay.warm{color:var(--warm)}
+.lpair{display:flex;justify-content:center;gap:14px;text-align:center}
+.lpair>div{padding:8px 12px;border-radius:12px;border:2px solid transparent}.lpair>div.on{background:var(--tint);border-color:var(--accent)}
+.lpair b{display:block;font-family:var(--serif);font-size:20px}
+.lnow{display:flex;align-items:center;gap:12px;min-height:42px}.lnow b{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.2}
+.lpat{display:flex;gap:4px;margin-top:6px}
+.lpat span{flex:1;text-align:center;border-radius:9px;background:var(--tint);padding:7px 0 5px;font-size:12px;color:var(--soft)}
+.lpat i{display:block;font-style:normal;font-size:22px;line-height:1.2;color:var(--ink)}
+.lpat span.on,.lpat span.on i{background:var(--accent);color:var(--card)}
+.ltab{margin-bottom:14px;font-family:var(--mono)}
+.ltab div{display:flex;align-items:center;height:24px;font-size:14px}
+.ltab b{width:20px;color:var(--soft);font-weight:400}
+.ltab span{flex:1;max-width:64px;text-align:center;height:100%;line-height:24px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.ltab .lw span{background:none;font-family:var(--sans);font-size:12.5px;color:var(--soft)}
+.ltab span.past{opacity:.45}.ltab span.on{background:var(--tint);color:var(--accent);font-weight:600}
+.lplay{position:sticky;top:-15px;z-index:4;background:var(--bg);margin:-15px -16px 10px;padding:10px 16px 6px}
+.lplay video{max-height:36vh;object-fit:contain;margin:0}.lplay .vidwrap{margin:0}
+.lstrip{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:76px}
+.lstrip svg{height:76px;width:56px}
+.lline{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;max-height:190px;overflow-y:auto}.lline:empty{display:none}
+.lline small{opacity:.7;font-size:11px}
+#lsp{flex-wrap:wrap}
+#lrec{position:fixed;inset:0;z-index:150;background:#101015}
+#lrec video{width:100%;height:100%;object-fit:contain;border-radius:0;margin:0}
+#lrec .lrbar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 14px}
+#lrec .chip{background:rgba(25,25,32,.92);border-color:#44454F;color:#eee}#lrec .timer{color:#fff}
+#lrec .lrgo{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 28px);text-align:center}
 </style>
 </head>
 <body>
@@ -281,7 +328,7 @@ const NOTE={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,
 const QUAL={'':[0,4,7],maj:[0,4,7],m:[0,3,7],min:[0,3,7],'7':[0,4,7,10],m7:[0,3,7,10],
   maj7:[0,4,7,11],M7:[0,4,7,11],'6':[0,4,7,9],m6:[0,3,7,9],dim:[0,3,6],dim7:[0,3,6,9],
   aug:[0,4,8],sus2:[0,2,7],sus4:[0,5,7],sus:[0,5,7],add9:[0,2,4,7],'9':[0,4,7,10]};
-const shapeCache={};
+const shapeCache={Em:[0,4,3,2],Fmaj7:[2,4,1,3]};   /* where the usual shape is not the lowest one */
 function chordShape(name){
   const key=String(name).replace('*','').trim();
   if(key in shapeCache) return shapeCache[key];
@@ -307,7 +354,7 @@ function chordShape(name){
   }
   shapeCache[key]=out; return out;
 }
-function chordSVG(name){
+function chordSVG(name,fingers){
   const f=chordShape(name);
   if(!f) return '<p class="folded">No shape known for that name.</p>';
   const fr=f.filter(x=>x>0), top=fr.length?Math.max(...fr):0;
@@ -321,7 +368,8 @@ function chordSVG(name){
   for(let i=1;i<4;i++) g+=`<line x1="16" y1="${Y0+GAP*i}" x2="88" y2="${Y0+GAP*i}" stroke="currentColor" stroke-width="1" opacity=".4"/>`;
   f.forEach((fret,i)=>{
     if(fret===0) g+=`<circle cx="${X[i]}" cy="${Y0-13}" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
-    else g+=`<circle cx="${X[i]}" cy="${Y0+(fret-base+0.5)*GAP}" r="8" fill="currentColor"/>`;
+    else g+=`<circle cx="${X[i]}" cy="${Y0+(fret-base+0.5)*GAP}" r="8" fill="currentColor"/>`
+      +(fingers&&fingers[i]>0?`<text x="${X[i]}" y="${Y0+(fret-base+0.5)*GAP+4}" font-size="11" font-weight="600" text-anchor="middle" fill="var(--card)">${fingers[i]}</text>`:'');
   });
   ['G','C','E','A'].forEach((s,i)=>{g+=`<text x="${X[i]}" y="138" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">${s}</text>`;});
   return g+'</svg>';
@@ -393,8 +441,8 @@ const saveOwner=()=>song?saveSong(song):S.set('book:'+curBook,owner);
 /* ================= shell ================= */
 const hdr=document.getElementById('hdr'),main=document.getElementById('main'),nav=document.getElementById('nav');
 function paintNav(){
-  stopTools();   /* tuner and metronome belong to the Tools screen: any screen change stops them */
-  const items=[['songs','Songs','♪'],['lists','Lists','☰']]
+  stopTools();   /* tuner, metronome and Learn exercises belong to their screen: any screen change stops them */
+  const items=[['songs','Songs','♪'],['learn','Learn','▶'],['lists','Lists','☰']]
     .concat(books.map(b=>['book:'+b.id,b.name,b.icon||'⌗']))
     .concat([['tools','Tools','◎']]);
   nav.innerHTML=items.map(([k,l,i])=>
@@ -411,6 +459,7 @@ function go(k){ song=null; screen=k;
   if(k==='songs')viewSongs();
   else if(k==='tools')viewTools();
   else if(k==='lists')viewLists();
+  else if(k==='learn')viewLearn();
   else if(k&&k.indexOf('book:')===0) viewBook(k.slice(5));
   else viewBook();
 }
@@ -1407,7 +1456,7 @@ async function toggleRec(btn,tm,s){
       s.items.push({id,kind:'audio',name:name.trim()||'Take'});
       await saveOwner();toast('Take saved');
     }finally{recState='idle';rec=null;
-      if(song||!['songs','lists','tools'].includes(screen))repaint();}   /* do not pull her back from another screen */
+      if(song||!['songs','lists','tools','learn'].includes(screen))repaint();}   /* do not pull her back from another screen */
   };
   r.start();recState='recording';recTm=tm;
   const t0=Date.now();btn.textContent='Stop';btn.classList.add('live');
@@ -1577,7 +1626,7 @@ function stopTuner(){
   tunerRun++;tunerState='off';
   if(tstream){tstream.getTracks().forEach(t=>t.stop());tstream=null;}
 }
-function stopTools(){stopTuner();stopMetronome();}
+function stopTools(){stopTuner();stopMetronome();stopLearn();}
 function wireTuner(){
   const btn=document.getElementById('tstart'),nEl=document.getElementById('tn'),hzEl=document.getElementById('thz'),
         needle=document.getElementById('tm'),strip=document.getElementById('ts');
@@ -1687,7 +1736,9 @@ async function doExport(full){
     parts.push((first?'':',')+JSON.stringify(k)+':'+JSON.stringify(b)); first=false;
     b.sections.forEach(sec=>sec.items.forEach(it=>ids.push(it.id)));
   }
-  parts.push('},"cats":'+JSON.stringify(cats)+',"lists":'+JSON.stringify(await S.get('lists')||null)+',"blobs":{');
+  parts.push('},"cats":'+JSON.stringify(cats)+',"lists":'+JSON.stringify(await S.get('lists')||null)
+    +',"lessons":'+JSON.stringify(await S.get('lessons')||null)+',"learn":'+JSON.stringify(await S.get('learn')||null)+',"blobs":{');
+  ((await S.get('lessons'))||[]).forEach(l=>{if(l.media)ids.push(l.media);l.takes.forEach(t=>ids.push(t.id));});
   if(full){
     first=true;
     for(const id of ids){
@@ -1722,6 +1773,8 @@ async function doImport(e){
     if(data.booklist){ await S.set('books',data.booklist); }
     for(const k of Object.keys(data.books||{})) await S.set('book:'+k,data.books[k]);
     if(data.lists) await S.set('lists',data.lists);
+    if(data.lessons) await S.set('lessons',data.lessons);
+    if(data.learn){ await S.set('learn',data.learn); prog=null; }
 
     /* songs: always overwrite, then read each one back to be sure */
     const rebuilt=[]; let bad=[];
@@ -1755,6 +1808,859 @@ async function showSpace(){
     const est=await navigator.storage.estimate();
     if(est&&est.usage!=null) el.textContent='Using '+(est.usage/1048576).toFixed(0)+' MB on this device.';
   }catch(e){}
+}
+
+/* ================= learn: ukulele lessons, from videos and built in ================= */
+/* lessons: her own video lessons. prog: minutes practised per day, course ticks, best scores. */
+let lessons=[],prog=null;
+async function loadLearn(){
+  lessons=(await S.get('lessons'))||[];
+  if(!prog) prog=Object.assign({days:{},done:{},best:{}},(await S.get('learn'))||{});
+}
+const saveLessons=()=>S.set('lessons',lessons);
+const saveProg=()=>S.set('learn',prog);
+
+/* everything that runs on a Learn screen is switched off when the screen changes.
+   learnRun changes too, so a mic answer or a file that arrives late is thrown away. */
+let learnRun=0,learnOff=[],exerciseStop=null,practiced=0;
+const onLeave=f=>learnOff.push(f);
+function stopExercise(){const f=exerciseStop;exerciseStop=null;if(f)f();}
+function stopLearn(){
+  learnRun++;stopExercise();
+  const l=learnOff;learnOff=[];l.forEach(f=>{try{f();}catch(e){}});
+  if(prog&&practiced){practiced=0;saveProg();}
+}
+/* only one thing at a time may use the mic or the speaker */
+function startExercise(stop){stopExercise();exerciseStop=stop;}
+const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return dayKey(d);};
+function addPractice(sec){
+  if(!prog) return;
+  const k=daysAgo(0);prog.days[k]=(prog.days[k]||0)+sec;practiced+=sec;
+  if(practiced>=15){practiced=0;saveProg();}
+}
+function streak(){
+  const did=n=>(prog.days[daysAgo(n)]||0)>=60;
+  let n=0,i=did(0)?0:1;while(did(i)){n++;i++;}
+  return n;
+}
+const mmss=t=>{t=Math.max(0,t||0);return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');};
+const mmssd=t=>{t=Math.round(Math.max(0,t||0)*10)/10;const r=t%60;return Math.floor(t/60)+':'+(r<10?'0':'')+(Number.isInteger(r)?r:r.toFixed(1));};
+
+/* ----- sound: a plucked string, made by the app ----- */
+const STR=[67,60,64,69];                       /* G4 C4 E4 A4 */
+const audio=()=>{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();return actx;};
+const pluckCache={};
+function pluck(midi,when,vol){
+  const ac=audio(),rate=ac.sampleRate;
+  if(!pluckCache[midi]){
+    const f=440*Math.pow(2,(midi-69)/12),n=Math.round(rate*1.6),b=ac.createBuffer(1,n,rate),d=b.getChannelData(0);
+    const per=rate/f-0.5,N=Math.floor(per),frac=per-N;
+    let prev=0;for(let i=0;i<=N;i++){prev=0.5*prev+0.5*(Math.random()*2-1);d[i]=prev;}
+    for(let i=N+1;i<n;i++){
+      const a=d[i-N],c=d[i-N-1],e=i-N-2>=0?d[i-N-2]:0;
+      d[i]=0.996*0.5*((a*(1-frac)+c*frac)+(c*(1-frac)+e*frac));
+    }
+    for(let i=0;i<2000;i++) d[n-1-i]*=i/2000;
+    pluckCache[midi]=b;
+  }
+  const s=ac.createBufferSource(),g=ac.createGain();
+  s.buffer=pluckCache[midi];g.gain.value=vol||0.5;
+  s.connect(g).connect(ac.destination);s.start(when||ac.currentTime);
+}
+function strumSound(name,when,up,vol){
+  const f=chordShape(name);if(!f)return;
+  const t=when||audio().currentTime+0.02,o=up?[3,2,1,0]:[0,1,2,3];
+  o.forEach((s,i)=>pluck(STR[s]+f[s],t+i*0.013,(vol||0.4)*(up?0.75:1)));
+}
+
+/* ----- ears: which notes and chords are sounding ----- */
+const twiddles={};
+function spectrum(x){                          /* windowed FFT, magnitudes only */
+  const n=x.length,bits=Math.log2(n);
+  let T=twiddles[n];
+  if(!T){T=twiddles[n]={c:new Float32Array(n/2),s:new Float32Array(n/2),w:new Float32Array(n),r:new Uint32Array(n)};
+    for(let i=0;i<n/2;i++){T.c[i]=Math.cos(2*Math.PI*i/n);T.s[i]=-Math.sin(2*Math.PI*i/n);}
+    for(let i=0;i<n;i++){T.w[i]=0.5-0.5*Math.cos(2*Math.PI*i/n);let r=0;for(let b=0;b<bits;b++)r=r<<1|(i>>b&1);T.r[i]=r;}}
+  const re=new Float32Array(n),im=new Float32Array(n);
+  for(let i=0;i<n;i++) re[T.r[i]]=x[i]*T.w[i];
+  for(let len=2;len<=n;len*=2){const h=len/2,st=n/len;
+    for(let i=0;i<n;i+=len)for(let j=0;j<h;j++){
+      const c=T.c[j*st],s=T.s[j*st],a=i+j,b=a+h,tr=re[b]*c-im[b]*s,ti=re[b]*s+im[b]*c;
+      re[b]=re[a]-tr;im[b]=im[a]-ti;re[a]+=tr;im[a]+=ti;}}
+  const m=new Float32Array(n/2);
+  for(let i=0;i<n/2;i++) m[i]=Math.sqrt(re[i]*re[i]+im[i]*im[i]);
+  return m;
+}
+/* how strongly each of the 12 notes is present, whatever the octave */
+function noteWeights(buf,rate){
+  let e=0;for(let i=0;i<buf.length;i++)e+=buf[i]*buf[i];
+  const rms=Math.sqrt(e/buf.length),pc=new Float32Array(12);
+  if(rms<0.0005) return {rms,pc};
+  const m=spectrum(buf),hz=rate/buf.length,lo=Math.ceil(120/hz),hi=Math.min(m.length-2,Math.floor(1400/hz));
+  let top=0;for(let k=lo;k<hi;k++)if(m[k]>top)top=m[k];
+  const pk=[];
+  for(let k=lo;k<hi;k++) if(m[k]>top*0.04&&m[k]>m[k-1]&&m[k]>=m[k+1]){
+    const den=m[k-1]-2*m[k]+m[k+1],off=den?0.5*(m[k-1]-m[k+1])/den:0;
+    pk.push({f:(k+off)*hz,m:m[k]});}
+  for(const p of pk){
+    /* the 3rd and 5th overtones of a lower string sound like other notes: hold them back */
+    const over=pk.some(q=>q.m>p.m*0.4&&[3,5,6].some(h=>Math.abs(p.f/q.f/h-1)<0.012));
+    const midi=69+12*Math.log2(p.f/440),near=Math.round(midi);
+    if(Math.abs(midi-near)>0.42) continue;
+    pc[(near%12+12)%12]+=Math.sqrt(p.m)*(over?0.2:1)*(p.f>800?0.6:1);
+  }
+  let s=0;for(let i=0;i<12;i++)s+=pc[i]*pc[i];s=Math.sqrt(s)||1;
+  for(let i=0;i<12;i++)pc[i]/=s;
+  return {rms,pc};
+}
+const tonesOf=name=>{const f=chordShape(name);return f?[...new Set(f.map((x,i)=>(OPEN[i]+x)%12))]:null;};
+const fit=(pc,tones)=>tones.reduce((a,t)=>a+pc[t],0)/Math.sqrt(tones.length);
+const HEARD=[];
+['','m','7'].forEach(q=>SH.forEach((r,i)=>HEARD.push({name:r+q,tones:QUAL[q].map(x=>(i+x)%12),off:q==='7'?0.03:0})));
+/* does what we hear match the chord we asked for? If not, say what is wrong */
+function judge(pc,name){
+  const want=tonesOf(name),mine=fit(pc,want);
+  let best=null;HEARD.forEach(h=>{const s=fit(pc,h.tones)-h.off;if(!best||s>best.s)best={s,name:h.name,tones:h.tones};});
+  const same=best.tones.length===want.length&&best.tones.every(t=>want.includes(t));
+  const weak=want.filter(t=>pc[t]<0.17);
+  const ok=mine>0.8&&!weak.length&&(same||mine>=best.s-0.03);
+  return {ok,mine,heard:best.s>0.8?best.name:'',weak};
+}
+/* frames {t,rms,pc} -> chords with start times. Staying on a chord is cheap, changing costs,
+   so one odd frame does not break the line */
+function chordLine(frames){
+  if(!frames.length) return [];
+  const K=HEARD.length+1,peak=Math.max(...frames.map(f=>f.rms)),COST=0.45;
+  let sc=new Float64Array(K),back=[];
+  frames.forEach((f,i)=>{
+    const quiet=f.rms<Math.max(0.003,peak*0.04);
+    let bi=0;for(let k=1;k<K;k++)if(sc[k]>sc[bi])bi=k;
+    const nx=new Float64Array(K),bk=new Uint8Array(K);
+    for(let k=0;k<K;k++){
+      const stay=sc[k],jump=sc[bi]-(i?COST:0);
+      const say=k<HEARD.length?(quiet?0.3:fit(f.pc,HEARD[k].tones)-HEARD[k].off):(quiet?0.9:0.62);
+      nx[k]=Math.max(stay,jump)+say;bk[k]=stay>=jump?k:bi;
+    }
+    sc=nx;back.push(bk);
+  });
+  let k=0;for(let j=1;j<K;j++)if(sc[j]>sc[k])k=j;
+  const path=new Array(frames.length);
+  for(let i=frames.length-1;i>=0;i--){path[i]=k;k=back[i][k];}
+  const out=[];
+  path.forEach((p,i)=>{if(!i||p!==path[i-1])out.push({t:Math.round(frames[i].t*10)/10,c:p<HEARD.length?HEARD[p].name:''});});
+  /* "" is silence: drop it at the start, and join a chord that only paused */
+  return out.filter((x,i)=>x.c||i).filter((x,i,a)=>!i||x.c!==a[i-1].c);
+}
+/* read the sound inside a stored video, faster than playing it */
+async function hearFile(blob,onPart,alive){
+  if(blob.size>260*1048576) throw new Error('This video is too big to read in one go. Use “Listen as it plays”.');
+  const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new OC(1,1,22050);
+  let ab;
+  try{ab=await blob.arrayBuffer();ab=await new Promise((res,rej)=>{const p=oc.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej);});}
+  catch(e){throw new Error('This phone cannot read the sound in that video. Use “Listen as it plays”.');}
+  const L=ab.getChannelData(0),R=ab.numberOfChannels>1?ab.getChannelData(1):null,rate=ab.sampleRate,N=8192,hop=4096,fr=[];
+  const buf=new Float32Array(N);
+  for(let i=0,c=0;i+N<=L.length;i+=hop,c++){
+    for(let j=0;j<N;j++)buf[j]=R?(L[i+j]+R[i+j])/2:L[i+j];
+    const w=noteWeights(buf,rate);w.t=(i+N/2)/rate;fr.push(w);
+    if(c%40===39){onPart(i/L.length);await new Promise(r=>setTimeout(r));if(!alive())return null;}
+  }
+  return fr;
+}
+/* open the mic and hand over a fresh slice of sound about 8 times a second */
+async function openEars(onSound){
+  const run=learnRun;let st;
+  try{ st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}); }
+  catch(e){ toast('The microphone is blocked. Allow it for this app, then try again.'); return null; }
+  if(run!==learnRun){st.getTracks().forEach(t=>t.stop());return null;}
+  const ac=audio(),src=ac.createMediaStreamSource(st),an=ac.createAnalyser();
+  an.fftSize=ac.sampleRate>30000?16384:8192;src.connect(an);
+  const buf=new Float32Array(an.fftSize);
+  const h=setInterval(()=>{an.getFloatTimeDomainData(buf);onSound(buf,ac.sampleRate);},125);
+  return ()=>{clearInterval(h);src.disconnect();st.getTracks().forEach(t=>t.stop());};
+}
+
+/* ----- fingers: 1 index, 2 middle, 3 ring, 4 little ----- */
+const FINGERS={C:'0003',Am:'2000',F:'2010',G7:'0213',G:'0132',Em:'0321',Dm:'2310',D:'1230',A:'2100',A7:'0100',C7:'0001',
+  D7:'1112',E7:'1203',Bb:'3211','A#':'3211',Fm:'1024',Cm:'0123',Gm:'0231',Bm:'3111',B7:'1211',Cmaj7:'0002',Fmaj7:'2413',
+  Dm7:'2314',Em7:'0102','F#m':'2130','C#m':'1104',E:'2341'};
+const FNAME=['','index','middle','ring','little'],SNAME=['G','C','E','A'];
+function sayShape(name){
+  const f=chordShape(name),g=FINGERS[name];if(!f)return '';
+  if(!f.some(x=>x)) return 'Every string open: no fingers at all.';
+  const barre=g&&f.some((x,i)=>f.some((y,j)=>i!==j&&x&&x===y&&g[i]===g[j]));
+  const s=f.map((fr,i)=>fr?((g?FNAME[g[i]]+' finger':'a finger')+' on '+SNAME[i]+' string, fret '+fr):'').filter(Boolean).join('; ')
+    +(barre?'. One finger lies flat across the strings that share it.':'.');
+  return s[0].toUpperCase()+s.slice(1);
+}
+
+/* ----- exercise: play each chord, the app listens and moves on ----- */
+function guideBox(box,seq,done){
+  let at=0,ears=null,good=0,floor=1,armed=true,fresh=true,deaf=0,clean=0,tries=0,missed=false;
+  seq=seq.filter(c=>chordShape(c));
+  if(!seq.length){box.innerHTML='<p class="folded">No chords to practise yet.</p>';return;}
+  box.innerHTML=`<div class="lgo"><div class="chsvg"></div><div class="lgot">
+      <span class="folded lcount"></span><div class="lbig"></div><p class="hint lhow"></p></div></div>
+    <p class="lsay" role="status"></p><div class="btns">
+      <button class="btn small gst">Listen to me</button><button class="btn ghost small ghr">Hear it</button>
+      <button class="link gsk">skip</button></div>`;
+  const q=s=>box.querySelector(s),say=(t,k)=>{const e=q('.lsay');e.textContent=t;e.className='lsay '+(k||'');};
+  const paint=()=>{const c=seq[at];
+    q('.lcount').textContent=(at+1)+' of '+seq.length+(seq[at+1]?' · next '+seq[at+1]:'');
+    q('.lbig').textContent=c;q('.chsvg').innerHTML=chordSVG(c,FINGERS[c]);q('.lhow').textContent=sayShape(c);};
+  const stop=()=>{if(ears){ears();ears=null;}const b=q('.gst');if(b){b.textContent='Listen to me';b.classList.remove('live');}};
+  const next=byEar=>{
+    if(byEar&&!missed)clean++;tries++;missed=false;good=0;
+    const was=seq[at];at++;
+    if(at>=seq.length){
+      stopExercise();at=0;paint();
+      say('Finished. '+clean+' of '+tries+' came out clean without help.','ok');clean=0;tries=0;
+      if(done&&byEar)done();return;}
+    armed=was!==seq[at];fresh=false;floor=1;paint();
+  };
+  const hear=(buf,rate)=>{
+    addPractice(0.125);
+    if(Date.now()<deaf)return;
+    const w=noteWeights(buf,rate);
+    floor=Math.min(floor,w.rms);
+    /* the last chord is still ringing: the same chord again, or a mistake, only counts after a fresh strum */
+    if(!fresh&&w.rms>floor*1.5&&w.rms>0.008)armed=fresh=true;
+    if(!armed)return;
+    if(w.rms<0.006){good=0;return;}
+    const j=judge(w.pc,seq[at]);
+    if(j.ok){good++;if(good>=2){say('✓ '+seq[at]+' sounds right','ok');next(true);}return;}
+    if(!fresh){good=0;return;}
+    good=Math.min(good,0)-1;
+    if(good<=-6){                                         /* wrong for most of a second: help */
+      missed=true;good=0;
+      const f=chordShape(seq[at]);
+      const dead=[0,1,2,3].filter(i=>j.weak.includes((OPEN[i]+f[i])%12));
+      if(j.mine>0.7&&dead.length) say('Nearly. I cannot hear the '+dead.map(i=>SNAME[i]).join(' or ')+' string. Press nearer the fret, and keep other fingers off it.','warm');
+      else if(j.heard&&j.heard!==seq[at]) say('That sounds like '+j.heard+'. Check your fingers for '+seq[at]+'.','warm');
+      else say('Not clear yet. Strum all four strings once and let them ring.','warm');
+    }
+  };
+  q('.gst').onclick=async()=>{
+    if(ears){stopExercise();say('');return;}
+    let dead=false;startExercise(()=>{dead=true;stop();});
+    q('.gst').textContent='Starting…';
+    const e=await openEars(hear);
+    if(!e||dead){if(e)e();if(!dead)stopExercise();return;}
+    ears=e;good=0;armed=fresh=true;floor=1;q('.gst').textContent='Stop';q('.gst').classList.add('live');
+    say('Strum '+seq[at]+' once and let it ring.');
+  };
+  q('.ghr').onclick=()=>{deaf=Date.now()+2200;good=0;strumSound(seq[at]);};
+  q('.gsk').onclick=()=>next(false);
+  paint();
+}
+
+/* ----- exercise: single notes, written as tab ----- */
+function noteBox(box,notes,done){
+  let at=0,ears=null,good=0,deaf=0,floor=1,armed=true;
+  const pos=[];notes.forEach((n,i)=>{if(i%8===0)pos.push([]);pos[pos.length-1].push(i);});
+  box.innerHTML=pos.map(row=>`<div class="ltab">${[3,2,1,0].map(s=>`<div><b>${SNAME[s]}</b>${row.map(i=>
+      `<span data-n="${i}">${notes[i][0]===s?notes[i][1]:''}</span>`).join('')}</div>`).join('')}
+      <div class="lw"><b></b>${row.map(i=>`<span data-n="${i}">${esc(notes[i][2]||'')}</span>`).join('')}</div></div>`).join('')
+    +`<p class="lsay" role="status"></p><div class="btns"><button class="btn small gst">Listen to me</button>
+      <button class="btn ghost small ghr">Hear it all</button><button class="link gsk">skip</button></div>`;
+  const q=s=>box.querySelector(s),say=(t,k)=>{const e=q('.lsay');e.textContent=t;e.className='lsay '+(k||'');};
+  const midi=n=>STR[n[0]]+n[1],how=n=>SNAME[n[0]]+' string, '+(n[1]?'fret '+n[1]:'open');
+  const mark=i=>box.querySelectorAll('[data-n]').forEach(e=>{e.classList.toggle('on',+e.dataset.n===i);e.classList.toggle('past',+e.dataset.n<i);});
+  const stop=()=>{if(ears){ears();ears=null;}const b=q('.gst');if(b){b.textContent='Listen to me';b.classList.remove('live');}};
+  const next=byEar=>{good=0;at++;
+    if(at>=notes.length){stopExercise();at=0;mark(0);say('You played the whole line.','ok');if(done&&byEar)done();return;}
+    armed=false;floor=1;mark(at);say((byEar?'✓ ':'')+'Now '+how(notes[at]),byEar?'ok':'');};
+  const hear=(big,rate)=>{
+    addPractice(0.125);
+    if(Date.now()<deaf)return;
+    const buf=big.slice(big.length-2048);let e=0;for(const x of buf)e+=x*x;const rms=Math.sqrt(e/buf.length);
+    floor=Math.min(floor,rms);
+    if(!armed&&rms>floor*1.35&&rms>0.01)armed=true;           /* every note needs its own pluck */
+    if(!armed)return;
+    const f=pitch(buf,rate);if(f<0)return;
+    const got=Math.round(69+12*Math.log2(f/440)),want=midi(notes[at]);
+    if((got-want)%12===0){next(true);return;}
+    if(++good>=5){good=0;say('I hear '+SH[(got%12+12)%12]+'. Look for '+how(notes[at])+'.','warm');}
+  };
+  q('.gst').onclick=async()=>{
+    if(ears){stopExercise();say('');return;}
+    let dead=false;startExercise(()=>{dead=true;stop();});
+    q('.gst').textContent='Starting…';
+    const e=await openEars(hear);
+    if(!e||dead){if(e)e();if(!dead)stopExercise();return;}
+    ears=e;armed=true;q('.gst').textContent='Stop';q('.gst').classList.add('live');say('Pluck '+how(notes[at]));
+  };
+  q('.ghr').onclick=()=>{
+    let i=0;const h=setInterval(()=>{if(i>=notes.length){stopExercise();return;}mark(i);pluck(midi(notes[i]),0,0.6);i++;},520);
+    startExercise(()=>{clearInterval(h);mark(at);});
+  };
+  q('.gsk').onclick=()=>next(false);
+  mark(0);
+}
+
+/* ----- exercise: strumming, eight or six half-beats to a bar ----- */
+const STRUMS=[['Steady downs','D-D-D-D-'],['Down up','DUDUDUDU'],['Island','D-DU-UDU'],['Off-beat','-D-D-D-D'],['Six-beat sway','D-DUDU']];
+function strumBox(box,o){
+  let pat=o.pat||STRUMS[0][1],bpm=o.bpm||70,run=null,chordOn=true;
+  const seq=(o.chords||['C']).filter(c=>chordShape(c));if(!seq.length)seq.push('C');
+  box.innerHTML=`<div class="filters">${STRUMS.map(([n,p])=>`<button class="chip" data-p="${p}">${n}</button>`).join('')}</div>
+    <div class="lnow"></div><div class="lpat"></div>
+    <div class="cap" style="margin:8px 0 0"><b class="lbpm"></b><button class="link lsnd"></button></div>
+    <input type="range" min="40" max="140" aria-label="Speed" value="${bpm}">
+    <div class="btns" style="margin-top:8px"><button class="btn small gst">Play along</button></div>`;
+  const q=s=>box.querySelector(s);
+  const now=i=>{q('.lnow').innerHTML=seq.length>1?`<b>${esc(seq[i%seq.length])}</b><span class="folded">next ${esc(seq[(i+1)%seq.length])}</span>`:`<b>${esc(seq[0])}</b>`;};
+  const paint=()=>{
+    box.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===pat));
+    q('.lpat').innerHTML=[...pat].map((c,i)=>`<span><i>${c==='D'?'↓':c==='U'?'↑':'·'}</i>${i%2?'&amp;':i/2+1}</span>`).join('');
+    q('.lbpm').textContent=bpm+' beats a minute';q('.lsnd').textContent=chordOn?'click only':'chord and click';now(0);};
+  const start=()=>{
+    const ac=audio();let slot=0,bar=0,t=ac.currentTime+0.15,shown=[];
+    /* one bar of clicks to count in, then the pattern */
+    let count=pat.length/2;
+    const h=setInterval(()=>{
+      while(t<ac.currentTime+0.14){
+        const click=(f,v)=>{const os=ac.createOscillator(),g=ac.createGain();os.frequency.value=f;g.gain.setValueAtTime(v,t);
+          g.gain.exponentialRampToValueAtTime(0.001,t+0.05);os.connect(g).connect(ac.destination);os.start(t);os.stop(t+0.06);};
+        if(count>0){click(count===pat.length/2?1320:880,0.25);shown.push({t,say:count});count--;t+=60/bpm;continue;}
+        const c=pat[slot];
+        if(slot%2===0)click(slot?880:1320,chordOn?0.08:0.25);
+        if(c!=='-'){ if(chordOn)strumSound(seq[bar%seq.length],t,c==='U'); }
+        shown.push({t,slot,bar});
+        t+=30/bpm;slot++;if(slot>=pat.length){slot=0;bar++;}
+      }
+      while(shown.length&&shown[0].t<=ac.currentTime){const s=shown.shift();
+        if(s.say){q('.lnow').innerHTML=`<b>${s.say}</b><span class="folded">get ready: ${esc(seq[0])}</span>`;continue;}
+        if(s.slot===0)now(s.bar);
+        q('.lpat').querySelectorAll('span').forEach((e,i)=>e.classList.toggle('on',i===s.slot));}
+      addPractice(0.025);
+    },25);
+    run=h;q('.gst').textContent='Stop';q('.gst').classList.add('live');
+    startExercise(()=>{clearInterval(h);run=null;paint();q('.gst').textContent='Play along';q('.gst').classList.remove('live');});
+    run=h;
+  };
+  q('.gst').onclick=()=>run?stopExercise():start();
+  box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const was=run;stopExercise();pat=b.dataset.p;paint();if(was)start();});
+  q('input').oninput=e=>{bpm=+e.target.value;q('.lbpm').textContent=bpm+' beats a minute';};
+  q('.lsnd').onclick=()=>{chordOn=!chordOn;q('.lsnd').textContent=chordOn?'click only':'chord and click';};
+  paint();
+}
+
+/* ----- exercise: one-minute changes, counted by ear ----- */
+function changeBox(box,a,b){
+  const key=a+'>'+b;let run=null;
+  box.innerHTML=`<div class="lpair"><div>${chordSVG(a,FINGERS[a])}<b>${esc(a)}</b></div><div>${chordSVG(b,FINGERS[b])}<b>${esc(b)}</b></div></div>
+    <p class="lsay" role="status"></p><div class="btns"><button class="btn small gst">Start one minute</button>
+    <button class="btn ghost small gtap" style="display:none">+1 change</button></div>`;
+  const q=s=>box.querySelector(s),say=(t,k)=>{const e=q('.lsay');e.textContent=t;e.className='lsay '+(k||'');};
+  const idle=()=>say(prog.best[key]?'Your best: '+prog.best[key]+' changes in a minute':'Strum '+a+', then '+b+', and back again. I count the clean ones.');
+  const light=i=>box.querySelectorAll('.lpair>div').forEach((e,k)=>e.classList.toggle('on',k===i));
+  q('.gst').onclick=async()=>{
+    if(run){stopExercise();return;}
+    let dead=false,ears=null,h=null,n=0,want=0,good=0;
+    run=true;
+    startExercise(()=>{dead=true;run=null;if(ears)ears();clearInterval(h);light(-1);
+      q('.gst').textContent='Start one minute';q('.gst').classList.remove('live');q('.gtap').style.display='none';
+      if(n>(prog.best[key]||0)){prog.best[key]=n;saveProg();say('New best: '+n+' changes','ok');}
+      else if(n)say(n+' changes. Your best is '+prog.best[key]+'.');else idle();});
+    q('.gst').textContent='Starting…';
+    let began=false;
+    const hit=()=>{n++;want=1-want;good=0;light(want);};
+    const e=await openEars((buf,rate)=>{
+      if(!began)return;
+      const w=noteWeights(buf,rate);if(w.rms<0.006)return;
+      judge(w.pc,[a,b][want]).ok?(++good>=2&&hit()):good=0;});
+    if(dead){if(e)e();return;}
+    ears=e;began=true;
+    if(!e)q('.gtap').style.display='';                         /* no mic: count by tapping */
+    q('.gtap').onclick=hit;
+    const t0=Date.now();q('.gst').textContent='Stop';q('.gst').classList.add('live');light(0);
+    h=setInterval(()=>{const left=60-(Date.now()-t0)/1000;addPractice(0.2);
+      if(left<=0){stopExercise();return;}
+      say(Math.ceil(left)+' seconds · '+n+' changes');},200);
+  };
+  light(-1);idle();
+}
+
+/* ----- the beginner course ----- */
+/* a note is [string, fret, word under it]; strings are 0 G, 1 C, 2 E, 3 A */
+const SARGAM=[[1,0,'Sa'],[1,2,'Re'],[2,0,'Ga'],[2,1,'Ma'],[2,3,'Pa'],[3,0,'Dha'],[3,2,'Ni'],[3,3,'Sa']];
+const TWINKLE='Twin-1 0,kle1 0,twin-2 3,kle2 3,lit-3 0,tle3 0,star2 3,,How2 1,I2 1,won-2 0,der2 0,what1 2,you1 2,are1 0'
+  .split(',').filter(Boolean).map(x=>{const m=x.match(/^(.*?)(\d) (\d)$/);return [+m[2],+m[3],m[1]];});
+const COURSE=[
+  {id:'hold',t:'Hold it and tune it',steps:[
+    ['p','Sit up. Rest the ukulele against your chest and hold it there with your right forearm, so your left hand is free to move. If you are left-handed and play it the other way round, swap the hands.'],
+    ['p','Your left thumb sits behind the neck, about opposite your middle finger. Press with fingertips, just behind the metal fret and not on top of it.'],
+    ['p','The strings, from the one nearest your chin to the one nearest the floor, are G, C, E, A. New strings slip, so tune every time you pick it up.'],
+    ['tune'],
+    ['h','Pluck each open string once'],['notes',[[0,0,'G'],[1,0,'C'],[2,0,'E'],[3,0,'A']]]]},
+  {id:'c',t:'Your first chord: C',steps:[
+    ['p','C needs one finger. Ring finger, A string, third fret. The other three strings ring open.'],
+    ['p','Strum down with the nail of your index finger, over the place where the neck meets the body. Loose wrist, light touch.'],
+    ['chords',['C','C','C','C']]]},
+  {id:'amf',t:'Am and F',steps:[
+    ['p','Am is one finger too: middle finger, G string, second fret.'],
+    ['p','For F, leave that middle finger where it is and add your index finger on the E string, first fret. Because one finger stays, this is the easiest change there is.'],
+    ['chords',['Am','F','Am','F']],
+    ['h','Now against the clock'],['change','Am','F']]},
+  {id:'down',t:'A steady strum',steps:[
+    ['p','Keeping time matters more than clean chords. If a change goes wrong, keep the hand moving and catch the next beat.'],
+    ['p','Count one, two, three, four aloud and strum down on each number.'],
+    ['strum',['C'],'D-D-D-D-',60],
+    ['h','Two chords, one bar each'],['strum',['C','Am'],'D-D-D-D-',60]]},
+  {id:'g7',t:'G7, and four chords in a row',steps:[
+    ['p','G7 is a small triangle: index on the E string first fret, middle on the C string second fret, ring on the A string second fret.'],
+    ['chords',['G7','C','G7','C']],
+    ['p','C, Am, F, G7 is the turn behind a great many songs. Go round it slowly.'],
+    ['chords',['C','Am','F','G7','C']],
+    ['strum',['C','Am','F','G7'],'D-D-D-D-',55]]},
+  {id:'du',t:'Down and up',steps:[
+    ['p','Your hand already comes back up after every down strum. Let it brush the strings on the way. Up strums only need to catch two or three strings.'],
+    ['p','Count one and two and three and four and. Down on the numbers, up on the ands.'],
+    ['strum',['C'],'DUDUDUDU',55],
+    ['h','The island strum'],
+    ['p','Down, down-up, up-down-up. On the missing beat your hand still goes down, it just does not touch the strings.'],
+    ['strum',['C','Am','F','G7'],'D-DU-UDU',60]]},
+  {id:'chg',t:'Faster changes',steps:[
+    ['p','Do each of these for one minute a day. Thirty clean changes in a minute is enough to play most songs.'],
+    ['h','C and Am'],['change','C','Am'],['h','F and C'],['change','F','C'],['h','C and G7'],['change','C','G7']]},
+  {id:'sargam',t:'Sa Re Ga Ma on the strings',steps:[
+    ['p','This is the scale with Sa on C. Read the four lines as the four strings, with A on top. The number is the fret, and 0 is the open string.'],
+    ['p','Pluck with your thumb. Use index for fret 1, middle for fret 2 and ring for fret 3.'],
+    ['notes',SARGAM],
+    ['h','And back down'],['notes',[...SARGAM].reverse()]]},
+  {id:'song1',t:'A whole tune',steps:[
+    ['p','Twinkle Twinkle Little Star. First the melody, one note at a time.'],
+    ['notes',TWINKLE],
+    ['h','Now the chords under it'],
+    ['note','C             F     C\nTwinkle twinkle little star\nF     C      G7      C\nHow I wonder what you are'],
+    ['chords',['C','F','C','F','C','G7','C']]]},
+  {id:'g',t:'G, Em and D',steps:[
+    ['p','G is a triangle like G7, but turned: index on the C string second fret, middle on the A string second fret, ring on the E string third fret.'],
+    ['chords',['G','Em','G','Em']],
+    ['p','D puts three fingers in a row on the second fret, on G, C and E. It is a squeeze for everyone at first.'],
+    ['chords',['G','D','Em','C']],
+    ['strum',['G','D','Em','C'],'D-DU-UDU',60]]},
+  {id:'six',t:'Six-beat songs',steps:[
+    ['p','Many Bengali and Hindi songs sway in six, like Dadra. Lean on one and four when you count the six half-beats.'],
+    ['strum',['Am','F','C','G7'],'D-DUDU',50]]},
+  {id:'video',t:'Learn a song from a video',steps:[
+    ['p','Go back to Learn and add a video lesson: a YouTube link, a clip from your phone, or one you record now.'],
+    ['p','Let the app find the chords, learn each chord first, then take the song one part at a time. Start every part at half speed. When it holds at full speed three times, move on.']]}
+];
+
+/* ----- Learn home ----- */
+async function viewLearn(){
+  song=null;screen='learn';paintNav();const run=learnRun;
+  await loadLearn();if(run!==learnRun)return;
+  const mins=Math.floor((prog.days[daysAgo(0)]||0)/60),st=streak(),nextUp=COURSE.find(c=>!prog.done[c.id]);
+  head('Learn','Ukulele, one step at a time',null,null);
+  main.innerHTML=`
+    <section class="card"><div class="lday"><div><b>${mins}</b><span>${mins===1?'minute':'minutes'} today</span></div>
+      <div><b>${st}</b><span>${st===1?'day':'days'} in a row</span></div>
+      <div class="lweek" aria-hidden="true">${[6,5,4,3,2,1,0].map(n=>{const s=prog.days[daysAgo(n)]||0;const d=new Date();d.setDate(d.getDate()-n);
+        return `<span><i style="height:${Math.min(34,s/60*1.7+3)}px" class="${s>=60?'on':''}"></i>${'SMTWTFS'[d.getDay()]}</span>`;}).join('')}</div></div></section>
+    <section class="card"><div class="chead"><h3 style="cursor:default">Learn from a video</h3></div>
+      <p class="hint" style="margin:0 0 12px">Add a video of any song or lesson. The app finds the chords, splits it into parts and takes you through them slowly.</p>
+      <div class="btns"><button class="btn small" id="lyt">YouTube link</button>
+        <label class="file btn ghost small">From gallery<input type="file" accept="video/*" id="lup"></label>
+        <button class="btn ghost small" id="lrc">Record now</button></div></section>
+    <div id="lls"></div>
+    <section class="card"><div class="chead"><h3 style="cursor:default">Start from zero</h3><span class="folded">${COURSE.filter(c=>prog.done[c.id]).length} of ${COURSE.length}</span></div>
+      ${COURSE.map((c,i)=>`<button class="lstep" data-c="${c.id}"><span class="lnum">${prog.done[c.id]?'✓':i+1}</span><b>${esc(c.t)}</b>${c===nextUp?'<span class="chip on">next</span>':''}</button>`).join('')}</section>
+    <section class="card"><div class="chead"><h3 style="cursor:default">Free practice</h3></div>
+      <p class="hint" style="margin:0 0 8px">Type any chords, then choose what to do with them.</p>
+      <div class="field"><input id="fch" aria-label="Chords to practise" autocapitalize="off" autocomplete="off" value="${esc(prog.free||'C Am F G7')}"></div>
+      <div class="btns"><button class="btn ghost small" data-f="guide">Play each chord</button>
+        <button class="btn ghost small" data-f="strum">Strum along</button><button class="btn ghost small" data-f="change">Quick changes</button></div>
+      <div id="fbox" class="lex"></div></section>`;
+  const box=document.getElementById('lls');
+  box.innerHTML=lessons.map(l=>{const n=(l.parts||[]).length,d=(l.parts||[]).filter(p=>p.lvl>=3).length;
+    return `<button class="songrow" data-l="${l.id}"><span class="ini">▶</span><span class="t"><b>${esc(l.title)}</b>
+      <span>${esc([l.kind==='yt'?'YouTube':'video',l.chords.length?[...new Set(l.chords.map(c=>c.c).filter(Boolean))].slice(0,6).join(' '):'chords not found yet',n?d+' of '+n+' parts learned':''].filter(Boolean).join(' · '))}</span></span></button>`;}).join('');
+  box.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>openLesson(b.dataset.l));
+  main.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>viewStep(b.dataset.c));
+  document.getElementById('lyt').onclick=()=>{
+    const url=prompt('Paste the YouTube link');if(!url)return;
+    const m=String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
+    if(!m){toast('That does not look like a YouTube link');return;}
+    newLesson({kind:'yt',vid:m[1]},'');};
+  document.getElementById('lup').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;toast('Adding '+(f.size/1048576).toFixed(0)+' MB…');
+    const id=uid();if(await storeFile(id,f))newLesson({kind:'clip',media:id},f.name.replace(/\.[^.]+$/,''));};
+  document.getElementById('lrc').onclick=()=>recordVideo(async blob=>{
+    const id=uid();if(await storeFile(id,blob))newLesson({kind:'clip',media:id},'My video');});
+  main.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
+    const raw=document.getElementById('fch').value.trim(),cs=raw.split(/[\s,|]+/).map(tidyChord).filter(Boolean);
+    const odd=cs.find(c=>!chordShape(c));
+    if(!cs.length||odd){toast(odd?'I do not know the chord '+odd:'Type some chords first');return;}
+    if(b.dataset.f==='change'&&new Set(cs).size<2){toast('Quick changes needs two different chords');return;}
+    prog.free=raw;saveProg();stopExercise();
+    const fb=document.getElementById('fbox');
+    if(b.dataset.f==='guide')guideBox(fb,cs);
+    else if(b.dataset.f==='strum')strumBox(fb,{chords:cs,pat:'D-DU-UDU',bpm:65});
+    else {const u=[...new Set(cs)];changeBox(fb,u[0],u[1]);}
+    fb.scrollIntoView({block:'nearest'});
+  });
+}
+const tidyChord=c=>{c=String(c).replace(/\*$/,'').trim();return c&&c[0].toUpperCase()+c.slice(1);};
+async function newLesson(src,guess){
+  const run=learnRun;
+  const t=prompt('What is this lesson or song called?',guess||'');
+  const l=Object.assign({id:uid(),title:(t||'').trim()||guess||'New lesson',chords:[],parts:[],takes:[],note:'',made:Date.now()},src);
+  lessons.unshift(l);
+  if(!await saveLessons())toast('This phone refused to save the lesson');
+  if(run===learnRun)openLesson(l.id);
+}
+/* a page of the course */
+function viewStep(id){
+  const i=COURSE.findIndex(c=>c.id===id),c=COURSE[i],nx=COURSE[i+1];
+  screen='learn';paintNav();main.scrollTop=0;
+  head(c.t,'Step '+(i+1)+' of '+COURSE.length,viewLearn,null);
+  main.innerHTML='<div id="lst"></div><button class="btn wide" id="ldn"></button>';
+  const box=document.getElementById('lst');
+  c.steps.forEach(([k,...a])=>{
+    const e=document.createElement(k==='p'?'p':k==='h'?'h3':k==='note'?'pre':'section');box.appendChild(e);
+    if(k==='p'){e.className='lread';e.textContent=a[0];}
+    else if(k==='h'){e.className='lh';e.textContent=a[0];}
+    else if(k==='note'){e.className='note';e.innerHTML=colourText(a[0]);}
+    else if(k==='tune'){e.innerHTML='<button class="btn ghost small">Open the tuner</button>';e.style.margin='0 0 16px';e.firstChild.onclick=()=>go('tools');}
+    else{e.className='card';
+      if(k==='chords')guideBox(e,a[0]);
+      if(k==='notes')noteBox(e,a[0]);
+      if(k==='strum')strumBox(e,{chords:a[0],pat:a[1],bpm:a[2]});
+      if(k==='change')changeBox(e,a[0],a[1]);}
+  });
+  const d=document.getElementById('ldn');
+  d.textContent=nx?'Done. Next: '+nx.t:'Done';
+  d.onclick=async()=>{prog.done[c.id]=Date.now();await saveProg();nx?viewStep(nx.id):viewLearn();};
+}
+
+/* ----- record a video inside the app ----- */
+function recordVideo(onDone){
+  stopExercise();
+  const v=document.createElement('div');v.id='lrec';
+  v.innerHTML=`<video playsinline muted autoplay></video><div class="lrbar"><button class="chip" id="rx">Close</button>
+    <span class="timer" id="rt" style="margin:0"></span><button class="chip" id="rf">Flip camera</button></div>
+    <div class="lrgo"><button class="btn" id="rg" disabled>Opening camera…</button></div>`;
+  document.body.appendChild(v);
+  const pv=v.querySelector('video'),go_=v.querySelector('#rg'),tm=v.querySelector('#rt'),flip=v.querySelector('#rf');
+  let st=null,face='environment',r=null,h=null,state='opening',closed=false;
+  const off=()=>{if(st){st.getTracks().forEach(t=>t.stop());st=null;}};
+  const shut=()=>{closed=true;clearInterval(h);off();v.remove();};
+  const open=async()=>{
+    state='opening';go_.disabled=true;go_.textContent='Opening camera…';off();
+    try{
+      const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:1280},height:{ideal:720}},
+        audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      if(closed){s.getTracks().forEach(t=>t.stop());return;}
+      if(!window.MediaRecorder)throw new Error('none');
+      st=s;pv.srcObject=s;pv.style.transform=face==='user'?'scaleX(-1)':'';pv.play().catch(()=>{});
+      state='ready';go_.disabled=false;go_.textContent='Start recording';
+    }catch(e){if(closed)return;off();v.remove();closed=true;toast('The camera or microphone is blocked. Film it with your camera app, then use From gallery.');}
+  };
+  flip.onclick=()=>{if(state!=='ready')return;face=face==='user'?'environment':'user';open();};
+  v.querySelector('#rx').onclick=()=>{
+    if(state==='recording'){if(!confirm('Throw this recording away?'))return;r.onstop=null;try{r.stop();}catch(e){}}
+    shut();};
+  go_.onclick=()=>{
+    if(state==='recording'){state='saving';go_.disabled=true;go_.textContent='Saving…';r.stop();return;}
+    if(state!=='ready')return;
+    const chunks=[];
+    try{r=new MediaRecorder(st);}catch(e){shut();toast('This phone cannot record here. Film it with your camera app, then use From gallery.');return;}
+    r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+    r.onstop=()=>{shut();const b=new Blob(chunks,{type:(r.mimeType||'video/mp4').split(';')[0]});
+      if(!b.size){toast('Nothing was recorded');return;}onDone(b);};
+    r.start(1000);state='recording';flip.style.display='none';go_.textContent='Stop';go_.classList.add('live');
+    const t0=Date.now();h=setInterval(()=>{tm.textContent=mmss((Date.now()-t0)/1000);},250);
+  };
+  open();
+}
+/* videos recorded in a browser often do not know their own length, and then cannot be rewound */
+function fixLength(el){
+  el.addEventListener('loadedmetadata',()=>{
+    if(el.duration!==Infinity)return;
+    const back=()=>{if(el.duration===Infinity)return;el.removeEventListener('durationchange',back);el.currentTime=0;};
+    el.addEventListener('durationchange',back);el.currentTime=1e7;
+  },{once:true});
+}
+
+/* ----- one player for both kinds of video ----- */
+async function makePlayer(host,l){
+  if(l.kind==='yt'){
+    host.innerHTML=ytFrame({vid:l.vid,name:l.title}).replace('loading="lazy"','').replace('allow="','allow="autoplay;');
+    const f=host.querySelector('iframe');let base=0,at=Date.now(),on=false,rate=1,dur=0,known=false;
+    const post=o=>{try{f.contentWindow.postMessage(JSON.stringify(o),'https://www.youtube.com');}catch(e){}};
+    const cmd=(func,args)=>post({event:'command',func,args:args||[]});
+    const hear=e=>{
+      if(e.source!==f.contentWindow||typeof e.data!=='string')return;
+      let d;try{d=JSON.parse(e.data);}catch(_){return;}
+      if(!d.info||typeof d.info!=='object')return;known=true;
+      if(typeof d.info.playerState==='number'){if(!on&&d.info.playerState===1){at=Date.now();}on=d.info.playerState===1;}
+      if(typeof d.info.duration==='number'&&d.info.duration)dur=d.info.duration;
+      if(typeof d.info.playbackRate==='number')rate=d.info.playbackRate;
+      if(typeof d.info.currentTime==='number'){base=d.info.currentTime;at=Date.now();}
+    };
+    window.addEventListener('message',hear);
+    /* the video only starts talking once it is told we are listening; ask until it answers */
+    const ask=setInterval(()=>known?clearInterval(ask):post({event:'listening',id:l.id}),400);
+    onLeave(()=>{window.removeEventListener('message',hear);clearInterval(ask);});
+    return {yt:true,get t(){return on?base+Math.min(1.5,(Date.now()-at)/1000)*rate:base;},get playing(){return on;},get dur(){return dur;},
+      play(){cmd('playVideo');},pause(){cmd('pauseVideo');},seek(t){base=Math.max(0,t);at=Date.now();cmd('seekTo',[base,true]);},
+      rate(r){cmd('setPlaybackRate',[r]);}};
+  }
+  const b=await getBlob(l.media);
+  if(!b){host.innerHTML='<p class="folded">The video file is missing on this phone. Chords and notes are still here.</p>';return null;}
+  const el=document.createElement('video');el.controls=true;el.playsInline=true;el.preload='auto';
+  fixLength(el);el.src=mediaURL(l.media,b.data);host.innerHTML='';host.appendChild(el);
+  el.onerror=()=>toast('This phone cannot play that kind of video');
+  let want=1;const stick=()=>{if(Math.abs(el.playbackRate-want)>0.01)el.playbackRate=want;};
+  ['loadeddata','play','playing','ratechange'].forEach(ev=>el.addEventListener(ev,stick));
+  onLeave(()=>{el.pause();});
+  return {el,blob:b.data,get t(){return el.currentTime;},get playing(){return !el.paused&&!el.ended;},get dur(){return isFinite(el.duration)?el.duration:0;},
+    play(){el.play().catch(()=>toast('Tap play on the video'));},pause(){el.pause();},seek(t){el.currentTime=Math.max(0,t);},
+    rate(r){want=r;stick();},flip(on){el.style.transform=on?'scaleX(-1)':'';}};
+}
+
+/* ----- chords as text: "0:05 C" on each line, or just a chord sheet ----- */
+const chordsToText=cs=>cs.map(x=>(x.t==null?'':mmssd(x.t)+' ')+(x.c||'-')).join('\n');
+function textToChords(txt){
+  const out=[];
+  txt.split('\n').forEach(line=>{
+    const m=line.trim().match(/^(\d+):(\d\d?(?:\.\d+)?)\s+(\S+)$/);
+    if(m){const c=m[3]==='-'?'':tidyChord(m[3]);if(!c||CH.test(c))out.push({t:+m[1]*60+ +m[2],c});return;}
+    const l=line.replace(/[|,]/g,' ');
+    if(isChordLine(l))l.trim().split(/\s+/).forEach(c=>out.push({t:null,c:tidyChord(c)}));
+  });
+  return out.every(x=>x.t!=null)?out.sort((a,b)=>a.t-b.t):out;
+}
+/* cut a song into parts short enough to learn: about four chords, or fifteen seconds */
+function makeParts(chords,dur){
+  const cs=chords.filter(c=>c.t!=null),cuts=[];
+  if(cs.length>3){
+    let n=0,from=cs[0].t;cuts.push(Math.max(0,from-0.3));
+    cs.forEach((c,i)=>{if(i&&n>=4&&c.t-from>=6){cuts.push(c.t);from=c.t;n=0;}if(c.c)n++;});
+  }else for(let t=0;t<dur;t+=15)cuts.push(t);
+  const end=dur||(cs.length?cs[cs.length-1].t+4:0);
+  if(cuts.length>1&&end-cuts[cuts.length-1]<5)cuts.pop();
+  return cuts.filter(t=>t<end).map((a,i,all)=>({id:uid(),name:'Part '+(i+1),a,b:i+1<all.length?all[i+1]:end,lvl:0}));
+}
+
+/* ----- a video lesson ----- */
+async function openLesson(id){
+  const l=lessons.find(x=>x.id===id);if(!l)return viewLearn();
+  screen='learn';paintNav();main.scrollTop=0;const run=learnRun,alive=()=>run===learnRun;
+  const title=()=>head(l.title,l.kind==='yt'?'YouTube lesson':'Video lesson',viewLearn,{label:'Rename',fn:async()=>{
+    const t=prompt('Lesson name',l.title);if(t===null||!t.trim())return;l.title=t.trim();await saveLessons();if(alive())title();}});
+  title();
+  main.innerHTML=`<div class="lplay"><div id="lvid"></div>
+      <div class="lstrip"><div id="lnowc" class="lnow"></div><span class="timer" id="ltm" style="margin:0"></span></div></div>
+    <section class="card"><div class="speed" id="lsp">${[0.5,0.75,1].map(r=>`<button data-r="${r}">${r===1?'full speed':r+'×'}</button>`).join('')}
+        <button data-j="-5">−5s</button><button data-j="5">+5s</button></div>
+      <div class="btns"><button class="chip" id="la">loop from here</button><button class="chip" id="lb">to here</button>
+        <button class="chip" id="lc">no loop</button><button class="chip" id="lsv">save as part</button>
+        ${l.kind==='yt'?'':'<button class="chip" id="lmr">mirror</button>'}</div>
+      <p class="hint" id="lloop"></p></section>
+    <section class="card"><div class="chead"><h3 style="cursor:default">Teach me this</h3></div><div id="lplan"></div><div id="lex" class="lex"></div></section>
+    <section class="card"><div class="chead"><h3 style="cursor:default">Parts</h3></div><div id="lparts"></div></section>
+    <section class="card"><div class="chead"><h3 style="cursor:default">Chords</h3></div><div id="lchs"></div></section>
+    <section class="card"><div class="chead"><h3 style="cursor:default">My takes</h3></div><div id="ltks"></div></section>
+    <section class="card"><div class="chead"><h3 style="cursor:default">Notes</h3></div>
+      <div class="field" style="margin:0"><textarea id="lnt" aria-label="Notes" style="min-height:110px" placeholder="Strumming, words, what to watch for">${esc(l.note||'')}</textarea></div></section>
+    <button class="link danger" id="ldel" style="margin:4px 0 24px">Delete this lesson</button>`;
+  const $=i=>document.getElementById(i);
+  let loop=null,auto=null,rounds=0,rate=1,flip=false,lastShown=null,mark=null;
+  const P=await makePlayer($('lvid'),l);if(!alive())return;
+  const setRate=r=>{rate=r;if(P)P.rate(r);main.querySelectorAll('[data-r]').forEach(b=>b.classList.toggle('on',+b.dataset.r===r));};
+  const sayLoop=()=>{$('lloop').textContent=auto?`${auto.name}: ${rate===1?'full speed':rate+'×'}, round ${rounds+1} of 3. It speeds up by itself.`
+    :loop?'Looping '+mmssd(loop.a)+' to '+mmssd(loop.b):mark!=null?'Loop starts at '+mmssd(mark)+'. Now choose the end.':'Loop a hard bit, or start a part below.';};
+  const noVid=()=>{if(P)return false;toast('The video is missing');return true;};
+  setRate(1);sayLoop();
+
+  /* the clock: moves the chord display, runs the loop, counts practice */
+  const clock=setInterval(()=>{
+    if(!P)return;const t=P.t;
+    $('ltm').textContent=mmss(t)+(P.dur?' / '+mmss(P.dur):'');
+    if(P.playing)addPractice(0.1);
+    /* half a second of grace: a YouTube video can sit just short of the end */
+    if(loop&&(t>=loop.b||(P.dur&&!P.playing&&t>=P.dur-0.5&&loop.b>=P.dur-0.5))){
+      if(auto&&P.t>=loop.a){rounds++;
+        if(rounds>=3){rounds=0;
+          const lv=rate===0.5?1:rate===0.75?2:3;if(lv>(auto.lvl||0)){auto.lvl=lv;saveLessons();paintParts();paintPlan();}
+          if(rate===1){toast(auto.name+' learned. Well played.');auto=null;loop=null;P.pause();setRate(1);sayLoop();return;}
+          setRate(rate===0.5?0.75:1);}}
+      P.seek(loop.a);P.play();sayLoop();
+    }
+    const cs=l.chords.filter(c=>c.t!=null);let i=-1;for(let k=0;k<cs.length&&cs[k].t<=t+0.05;k++)i=k;
+    const key=cs.length+':'+i;if(key===lastShown)return;lastShown=key;
+    const cur=i>=0?cs[i].c:'',nx=cs.slice(i+1).find(c=>c.c);
+    $('lnowc').innerHTML=!cs.length?'<span class="folded">Chords show here in time, once found.</span>'
+      :`${cur&&chordShape(cur)?chordSVG(cur,FINGERS[cur]):''}<b>${esc(cur||'–')}</b>${nx?`<span class="folded">next ${esc(nx.c)}</span>`:''}`;
+    $('lchs').querySelectorAll('[data-t]').forEach((b,k)=>b.classList.toggle('on',k===i));
+  },100);
+  onLeave(()=>clearInterval(clock));
+
+  main.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{setRate(+b.dataset.r);rounds=0;sayLoop();});
+  main.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{if(!noVid())P.seek(P.t+ +b.dataset.j);});
+  $('la').onclick=()=>{if(noVid())return;mark=P.t;auto=null;loop=null;sayLoop();};
+  $('lb').onclick=()=>{if(noVid())return;const a=mark!=null?mark:0,b=P.t;if(b-a<0.5){toast('Play on a little, then tap to here');return;}
+    loop={a,b};mark=null;auto=null;P.seek(a);P.play();sayLoop();};
+  $('lc').onclick=()=>{loop=null;auto=null;mark=null;sayLoop();};
+  $('lsv').onclick=async()=>{if(!loop){toast('Set a loop first');return;}
+    const n=prompt('Name this part','Part '+(l.parts.length+1));if(n===null)return;
+    l.parts.push({id:uid(),name:n.trim()||'Part',a:loop.a,b:loop.b,lvl:0});l.parts.sort((x,y)=>x.a-y.a);await saveLessons();if(alive()){paintParts();paintPlan();}};
+  if($('lmr'))$('lmr').onclick=()=>{if(noVid())return;flip=!flip;P.flip(flip);$('lmr').classList.toggle('on',flip);};
+  let nt;const keep=()=>{clearTimeout(nt);nt=null;l.note=$('lnt')?$('lnt').value:l.note;saveLessons();};
+  $('lnt').oninput=()=>{l.note=$('lnt').value;clearTimeout(nt);nt=setTimeout(keep,600);};
+  onLeave(()=>{if(nt){clearTimeout(nt);saveLessons();}});
+
+  const uniq=()=>[...new Set(l.chords.map(c=>c.c).filter(c=>c&&chordShape(c)))];
+  /* the change that comes up most often in this song */
+  const topPair=()=>{const n={};const cs=l.chords.map(c=>c.c).filter(c=>c&&chordShape(c));
+    cs.forEach((c,i)=>{if(i&&c!==cs[i-1]){const k=[cs[i-1],c].sort().join('>');n[k]=(n[k]||0)+1;}});
+    const k=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];return k?k.split('>'):null;};
+  function startPart(p){
+    if(noVid())return;stopExercise();auto=p;loop={a:p.a,b:p.b};mark=null;rounds=0;
+    setRate(p.lvl>=2?1:p.lvl===1?0.75:0.5);P.seek(p.a);P.play();sayLoop();main.scrollTop=0;}
+  function paintPlan(){
+    const u=uniq(),pair=topPair(),d=l.did||{},np=l.parts.find(p=>(p.lvl||0)<3);
+    const row=(k,ok,t,s,off)=>`<button class="lstep" data-k="${k}" ${off?'disabled':''}><span class="lnum">${ok?'✓':'○'}</span><span class="lt"><b>${esc(t)}</b><span>${esc(s)}</span></span></button>`;
+    $('lplan').innerHTML=
+      row('find',l.chords.length,'Find the chords',l.chords.length?u.length+' chords: '+u.join(' '):'the app listens to the video')
+      +row('learn',d.learn,'Learn each chord',u.length?'play them, the app listens':'find the chords first',!u.length)
+      +row('chg',pair&&prog.best[pair.join('>')]>=30,'Practise the main change',pair?pair.join(' and ')+(prog.best[pair.join('>')]?' · best '+prog.best[pair.join('>')]+' a minute':''):'needs two chords',!pair)
+      +row('part',l.parts.length&&!np,'Part by part, slow to full speed',l.parts.length?(np?'next: '+np.name:'every part learned'):'cut the video into parts')
+      +row('strum',false,'Strum the song’s chords','without the video, at your own speed',!u.length)
+      +row('seq',d.seq,'Play the whole song','chord by chord, the app waits for you',!u.length)
+      +row('take',l.takes.length,'Record yourself','then watch it beside the lesson');
+    const ex=$('lex'),show=f=>{stopExercise();if(P)P.pause();loop=null;auto=null;sayLoop();ex.innerHTML='';f();ex.scrollIntoView({block:'nearest'});};
+    const did=k=>()=>{l.did=Object.assign({},l.did,{[k]:Date.now()});saveLessons();if(alive())paintPlan();};
+    const act={find:()=>$('lchs').parentElement.scrollIntoView({block:'center'}),learn:()=>show(()=>guideBox(ex,u,did('learn'))),
+      chg:()=>show(()=>changeBox(ex,pair[0],pair[1])),
+      part:()=>{if(!l.parts.length)cut();else startPart(np||l.parts[0]);},
+      strum:()=>show(()=>strumBox(ex,{chords:l.chords.map(c=>c.c).filter(c=>c&&chordShape(c)),pat:'D-D-D-D-',bpm:60})),
+      seq:()=>show(()=>guideBox(ex,l.chords.map(c=>c.c).filter(Boolean),did('seq'))),take};
+    $('lplan').querySelectorAll('[data-k]').forEach(b=>b.onclick=act[b.dataset.k]);
+  }
+  async function cut(){
+    const p=makeParts(l.chords,P?P.dur:0);
+    if(!p.length){toast('Play the video for a second first, so I know how long it is');return;}
+    if(l.parts.length&&!confirm('Cut again? Your present parts and their ticks will be replaced.'))return;
+    l.parts=p;await saveLessons();if(alive()){paintParts();paintPlan();}
+  }
+  function paintParts(){
+    const box=$('lparts');
+    box.innerHTML=l.parts.map((p,i)=>`<div class="lrow"><button class="lstep" data-p="${i}"><span class="lt"><b>${esc(p.name)}</b>
+        <span>${mmss(p.a)} to ${mmss(p.b)} · ${['not started','holds at half speed','holds at 0.75×','learned'][p.lvl||0]}</span></span>
+        <span class="ldots">${[1,2,3].map(n=>`<i class="${(p.lvl||0)>=n?'on':''}"></i>`).join('')}</span></button>
+        <button class="link" data-e="${i}">rename</button><button class="link danger" data-d="${i}">remove</button></div>`).join('')
+      +`${l.parts.length?'':'<p class="hint" style="margin:0 0 10px">Each part loops at half speed, then 0.75×, then full. Three rounds each.</p>'}
+        <button class="btn ghost small" id="lcut">${l.parts.length?'Cut again':'Cut into parts for me'}</button>`;
+    box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>startPart(l.parts[+b.dataset.p]));
+    box.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{const p=l.parts[+b.dataset.e],n=prompt('Part name',p.name);
+      if(n===null||!n.trim())return;p.name=n.trim();await saveLessons();if(alive()){paintParts();paintPlan();}});
+    box.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const p=l.parts[+b.dataset.d];if(auto===p){auto=null;loop=null;sayLoop();}
+      l.parts=l.parts.filter(x=>x!==p);await saveLessons();if(alive()){paintParts();paintPlan();}});
+    $('lcut').onclick=cut;
+  }
+
+  let finding=false;
+  function paintChords(msg){
+    const box=$('lchs'),timed=l.chords.length&&l.chords.every(c=>c.t!=null);lastShown=null;
+    box.innerHTML=`<div class="lline">${l.chords.map((c,i)=>`<button class="chip" ${c.t!=null?`data-t="${c.t}"`:`data-s="${i}"`}>${esc(c.c||'–')}${c.t!=null?` <small>${mmss(c.t)}</small>`:''}</button>`).join('')}</div>
+      <p class="hint" id="lfm" role="status" style="margin:0 0 10px">${esc(msg||(l.chords.length?(timed?'Tap a chord to jump there. These are a good guess, so correct any that sound wrong.':'These have no times, so they will not follow the video.')
+        :l.kind==='yt'?'YouTube does not hand its sound to other apps, so the app hears it through the microphone. Play it aloud, not in headphones.':'The app can read the sound straight from your video.'))}</p>
+      <div class="btns">${P&&P.blob?'<button class="btn small" id="lf1">Find the chords</button>':''}
+        ${P?`<button class="btn ${P.blob?'ghost ':''}small" id="lf2">Listen as it plays</button><button class="btn ghost small" id="ltap">Tap them in</button>`:''}
+        <button class="btn ghost small" id="lty">${l.chords.length?'Correct them':'Type them'}</button></div><div id="lted" class="lex"></div>`;
+    box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(!noVid())P.seek(+b.dataset.t);});
+    box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>showChord(l.chords[+b.dataset.s].c));
+    if($('lf1'))$('lf1').onclick=async()=>{
+      if(finding||!replaceOk())return;finding=true;const m=$('lfm');m.textContent='Reading the sound…';
+      try{
+        const blob=typeof P.blob==='string'?await (await fetch(mediaURL(l.media,P.blob))).blob():P.blob;
+        const fr=await hearFile(blob,p=>{m.textContent='Listening… '+Math.round(p*100)+'%';},alive);
+        if(!fr||!alive())return;await took(chordLine(fr));
+      }catch(e){if(alive())m.textContent=e.message;}finally{finding=false;}
+    };
+    if($('lf2'))$('lf2').onclick=listenAlong;
+    if($('ltap'))$('ltap').onclick=tapIn;
+    $('lty').onclick=()=>{
+      stopExercise();
+      $('lted').innerHTML=`<div class="field" style="margin:0 0 8px"><textarea aria-label="Chords">${esc(chordsToText(l.chords))}</textarea>
+        <p class="hint">One on each line, like 0:05 C. Or paste a chord sheet without times.</p></div><button class="btn small">Save chords</button>`;
+      $('lted').querySelector('button').onclick=async()=>{const cs=textToChords($('lted').querySelector('textarea').value);
+        const no=[...new Set(cs.map(c=>c.c).filter(c=>c&&!chordShape(c)))];
+        l.chords=cs;await saveLessons();if(!alive())return;paintChords();paintPlan();
+        toast(no.length?'Saved. I have no shape for '+no.join(', '):cs.length+' chords saved');};
+    };
+  }
+  const replaceOk=()=>!l.chords.length||confirm('Replace the chords you have now?');
+  async function took(cs){
+    if(!cs.some(c=>c.c)){paintChords('I could not make out any chords. Try a louder or clearer video, or type them in.');return;}
+    l.chords=cs;if(!l.parts.length)l.parts=makeParts(cs,P?P.dur:0);
+    await saveLessons();if(!alive())return;paintChords();paintParts();paintPlan();toast('Chords found');
+  }
+  async function listenAlong(){
+    const b=$('lf2');if(b.dataset.on){stopExercise();return;}
+    const fr=[];let ears=null,dead=false,ran=false;
+    const from=P.dur&&P.t>P.dur-3?0:P.t;
+    startExercise(()=>{dead=true;if(ears)ears();if(b){delete b.dataset.on;b.textContent='Listen as it plays';b.classList.remove('live');}
+      if(!alive())return;P.pause();
+      if(fr.length<8){$('lfm').textContent='I did not hear enough. Play it aloud, and let it run for a while.';return;}
+      /* keep what was found before and after the stretch we just heard */
+      fr.sort((x,y)=>x.t-y.t);const a=fr[0].t-0.3,z=fr[fr.length-1].t,cs=chordLine(fr);
+      const old=l.chords.filter(c=>c.t!=null&&(c.t<a||c.t>z));
+      took([...old,...cs].sort((x,y)=>x.t-y.t));});
+    b.dataset.on=1;b.textContent='Starting…';loop=null;auto=null;setRate(1);sayLoop();
+    const e=await openEars((buf,rt)=>{
+      if(!P.playing){if(ran&&P.dur&&P.t>=P.dur-0.6)stopExercise();return;}
+      ran=true;const w=noteWeights(buf,rt);w.t=Math.max(0,P.t-buf.length/rt/2);fr.push(w);
+      if($('lfm'))$('lfm').textContent='Listening at '+mmss(P.t)+'. Keep the room quiet. Tap Finish whenever you like.';});
+    if(!e||dead){if(e)e();if(!dead){exerciseStop=null;delete b.dataset.on;b.textContent='Listen as it plays';}return;}
+    ears=e;b.textContent='Finish';b.classList.add('live');$('lfm').textContent='If the video does not start, tap play on it.';P.seek(from);P.play();
+  }
+  function tapIn(){
+    stopExercise();
+    const keys=[...new Set([...uniq(),'C','Am','F','G7','G','Dm','Em','D','A','E7','Bb'])];
+    $('lted').innerHTML=`<p class="hint" style="margin:0 0 8px">Play the video and tap each chord as it changes.</p>
+      <div class="btns">${keys.map(k=>`<button class="chip" data-k="${esc(k)}">${esc(k)}</button>`).join('')}<button class="chip" data-k="?">other…</button><button class="link" id="lun">undo</button></div>`;
+    const done=[];
+    const redraw=async()=>{l.chords.sort((a,b)=>a.t-b.t);await saveLessons();if(!alive())return;
+      const line=$('lchs').querySelector('.lline');lastShown=null;
+      line.innerHTML=l.chords.map(c=>`<button class="chip" data-t="${c.t}">${esc(c.c||'–')} <small>${mmss(c.t)}</small></button>`).join('');
+      line.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>P.seek(+b.dataset.t));paintPlan();};
+    $('lted').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
+      const t=Math.round(P.t*10)/10;let c=b.dataset.k;
+      if(c==='?'){c=tidyChord(prompt('Which chord?')||'');if(!c)return;if(!CH.test(c)){toast('That is not a chord name');return;}}
+      /* tapping over an old chord replaces it */
+      l.chords=l.chords.filter(x=>x.t!=null&&Math.abs(x.t-t)>0.4);const n={t,c};l.chords.push(n);done.push(n);redraw();});
+    $('lun').onclick=()=>{const n=done.pop();if(!n)return;l.chords=l.chords.filter(x=>x!==n);redraw();};
+  }
+
+  /* takes: film yourself playing it, then compare */
+  function take(){if(P)P.pause();recordVideo(async blob=>{
+    const id=uid();if(!await storeFile(id,blob))return;
+    l.takes.unshift({id,name:'Take '+(l.takes.length+1),made:Date.now()});await saveLessons();if(alive()){paintTakes();paintPlan();toast('Take saved');}});}
+  function paintTakes(){
+    const box=$('ltks');
+    box.innerHTML=l.takes.map((t,i)=>`<div class="lrow"><button class="lstep" data-w="${i}"><span class="lnum">▶</span><span class="lt"><b>${esc(t.name)}</b><span>${new Date(t.made).toLocaleDateString()}</span></span></button>
+        <button class="link danger" data-x="${i}">delete</button></div><div data-v="${i}"></div>`).join('')
+      +'<button class="btn ghost small" id="ltk">Record a take</button>';
+    $('ltk').onclick=take;
+    box.querySelectorAll('[data-w]').forEach(b=>b.onclick=async()=>{
+      const t=l.takes[+b.dataset.w],h=box.querySelector(`[data-v="${b.dataset.w}"]`);if(h.firstChild){h.innerHTML='';return;}
+      const f=await getBlob(t.id);if(!f){toast('That file is missing');return;}
+      const v=document.createElement('video');v.controls=true;v.playsInline=true;fixLength(v);v.src=mediaURL(t.id,f.data);h.innerHTML='';h.appendChild(v);});
+    box.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const t=l.takes[+b.dataset.x];
+      if(!confirm('Delete “'+t.name+'”?'))return;await S.del('blob:'+t.id);l.takes=l.takes.filter(x=>x!==t);await saveLessons();if(alive()){paintTakes();paintPlan();}});
+  }
+  $('ldel').onclick=async()=>{
+    if(!confirm('Delete “'+l.title+'”, its video and your takes?'))return;
+    for(const id of [l.media,...l.takes.map(t=>t.id)])if(id)await S.del('blob:'+id);
+    lessons=lessons.filter(x=>x!==l);await saveLessons();toast('Lesson deleted');viewLearn();};
+  paintPlan();paintParts();paintChords();paintTakes();
 }
 
 /* ================= keep the screen awake while the app is open ================= */
