@@ -1864,7 +1864,7 @@ async function showSpace(){
 let lessons=[],prog=null;
 async function loadLearn(){
   lessons=(await S.get('lessons'))||[];
-  if(!prog) prog=Object.assign({days:{},done:{},best:{},chords:{},strums:{},songs:{},tempo:{},meter:{}},(await S.get('learn'))||{});
+  if(!prog) prog=Object.assign({days:{},done:{},best:{},chords:{},strums:{},songs:{},tempo:{},meter:{},vids:{}},(await S.get('learn'))||{});
 }
 const saveLessons=()=>S.set('lessons',lessons);
 const saveProg=()=>S.set('learn',prog);
@@ -2260,8 +2260,8 @@ function strumBox(box,o){
     shown=-1;grid(seq[0]);now(0);};
   const pick=s=>{const was=run;stopExercise();pat=s;if(o.onPat)o.onPat(s);say(prog.strums[s.id]?'Your best timing: '+prog.strums[s.id]+'%':'');paint();if(was==='play')start();};
   /* bars: 0 plays until stopped. onSlot is told the true time of each stroke */
-  function engine(bars,quiet,onSlot,onEnd){
-    const ac=audio(),n=pat.slots.length,per=pat.six?1:pat.div,beats=n/per;let slot=0,bar=0,t=ac.currentTime+0.2,left=beats,queue=[],ring=null,over=false;
+  function engine(bars,quiet,onSlot,onEnd,now_){
+    const ac=audio(),n=pat.slots.length,per=pat.six?1:pat.div,beats=n/per;let slot=0,bar=0,t=ac.currentTime+(now_?0.02:0.2),left=now_?0:beats,queue=[],ring=null,over=false;
     const hold=[null,null,null,null];
     const hush=(g,at)=>{if(g)g.gain.setTargetAtTime(0,at,0.012);};
     const tick=(f,v,at)=>{const os=ac.createOscillator(),g=ac.createGain();os.frequency.value=f;g.gain.setValueAtTime(v,at);
@@ -2293,9 +2293,9 @@ function strumBox(box,o){
     return ()=>{clearInterval(h);hush(ring,ac.currentTime);hold.forEach(g=>hush(g,ac.currentTime));};
   }
   const rest=()=>{run=null;q('.gst').textContent='Play along';q('.gst').classList.remove('live');q('.gck').textContent='Check my timing';q('.gck').classList.remove('live');paint();};
-  function start(){
+  function start(now_){
     let off=null;startExercise(()=>{off();rest();});
-    say('');off=engine(0,false);run='play';q('.gst').textContent='Stop';q('.gst').classList.add('live');
+    say('');off=engine(0,false,null,null,now_===true);run='play';q('.gst').textContent='Stop';q('.gst').classList.add('live');
   }
   async function check(){
     let ears=null,off=null,dead=false;
@@ -2334,6 +2334,7 @@ function strumBox(box,o){
   q('input').oninput=e=>{bpm=+e.target.value;q('.lbpm').textContent=bpm+' beats a minute';if(run==='check'){stopExercise();say('Speed changed. Start the check again.');}};
   q('.lsnd').onclick=()=>{chordOn=!chordOn;q('.lsnd').textContent=chordOn?'click only':'sound and click';};
   paint();
+  return {go(b){stopExercise();bpm=b;q('input').value=b;chordOn=false;paint();start(true);},speed(b){stopExercise();bpm=b;q('input').value=b;paint();}};
 }
 
 /* ----- exercise: one-minute changes, counted by ear ----- */
@@ -2457,8 +2458,8 @@ function viewStrums(){
     <p class="hint" style="margin:0 0 9px">Same count as the pattern, nearest speed first. ♩ means the speed was looked up or tapped by you. Tap a song to load it above.</p>
     <section class="card" id="sgl"></section>`;
   const $=i=>document.getElementById(i),inp=$('sch');
-  let pat=STRUMS[0],lang=prog.lang||'h',all=false,cur=null;
-  const box=(cs,bpm)=>{stopExercise();strumBox($('sbx'),{chords:cs,pat:pat.id,bpm,onPat:s=>{pat=s;all=false;list();}});};
+  let pat=STRUMS[0],lang=prog.lang||'h',all=false,cur=null,player=null;
+  const box=(cs,bpm)=>{stopExercise();player=strumBox($('sbx'),{chords:cs,pat:pat.id,bpm,onPat:s=>{pat=s;all=false;list();}});};
   const draw=()=>{
     const cs=inp.value.split(/[\s,|]+/).map(tidyChord).filter(Boolean),odd=cs.find(c=>!chordShape(c));
     if(!cs.length||odd){toast(odd?'I do not know the chord '+odd:'Type some chords first');return;}
@@ -2477,15 +2478,17 @@ function viewStrums(){
     if(!fitsPat(x,pat))pat=strumBy(songIn(x)===6?'six-beat-sway':'down-down-up');
     cur=x;const cs=x.parts[part||0];
     $('sgo').innerHTML=`<section class="card"><div class="chead"><h3 style="cursor:default">${esc(x.t)}</h3><span class="folded">${esc(x.f)}</span></div>
-      <p class="lread" style="margin:0 0 10px">${x.parts.length>1?'Verse and chorus use different chords. Learn one, then the other.':'The same chords go round and round.'} Simple version in an easy ukulele key, so it may not match the record.${x.own?' I could not check these chords against a full chord sheet, so the order is a guess. Check them by ear.':''}</p>
+      <p class="lread" style="margin:0 0 10px">${x.parts.length>1?'Verse and chorus use different chords. Learn one, then the other.':'The same chords go round and round.'} Simple version in an easy ukulele key, so it may not match the record. The app strums the chords only, not the tune: press Hear the real song for that.${x.own?' I could not check these chords against a full chord sheet, so the order is a guess. Check them by ear.':''}</p>
+      <button class="btn" id="sgt" style="width:100%;margin-bottom:12px">Hear the real song and match the beat</button>
+      <div id="sgr"></div>
       <div class="btns">${x.parts.length>1?x.parts.map((_,i)=>`<button class="chip ${i===(part||0)?'on':''}" data-v="${i}">${['Verse','Chorus'][i]||'Part '+(i+1)}</button>`).join(''):''}
         <button class="chip" id="sgk">Learn the chords</button><button class="chip ${prog.songs[x.id]?'on':''}" id="sgd">${prog.songs[x.id]?'✓ I can play this':'I can play this'}</button>
         <button class="chip" id="sgy">Ukulele lesson on YouTube</button></div>
-      <p class="hint" style="margin:12px 0 8px">${prog.tempo[x.id]?'Speed: the one you tapped, '+songBpm(x)+'.':x.ok?'Speed: '+x.b+', looked up for a recording. '+(x.m===6?'Songs in six are often counted differently':'Versions differ')+', so tap if it feels off.':'Speed: a rough guess. Tap the beat once to fix it.'}</p>
-      <div class="btns"><button class="chip ${slow?'':'on'}" data-sp="0">Song speed</button><button class="chip ${slow?'on':''}" data-sp="1">Slow practice</button><button class="chip" id="sgt">Tap to match the beat</button></div>
+      <p class="hint" style="margin:12px 0 8px">${prog.tempo[x.id]?'Speed: the one you tapped, '+songBpm(x)+'.':x.ok?'Speed: '+x.b+', looked up for a recording. '+(x.m===6?'Songs in six are often counted differently':'Versions differ')+', so match it below the song if it feels off.':'Speed: a rough guess. Match the beat with the real song to fix it.'}</p>
+      <div class="btns"><button class="chip ${slow?'':'on'}" data-sp="0">Song speed</button><button class="chip ${slow?'on':''}" data-sp="1">Slow practice</button></div>
       <div id="sgx" class="lex"></div></section>`;
     $('sgo').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>load(x,part,b.dataset.sp==='1'));
-    $('sgt').onclick=()=>tapBox($('sgx'),x,()=>load(x,part));
+    $('sgt').onclick=()=>{$('sgt').style.display='none';tapBox($('sgr'),x,{speed:()=>player.speed(songBpm(x)),meter:()=>{load(x,part);$('sgt').click();},go:()=>{player.go(songBpm(x));$('sbx').querySelector('.lpat').scrollIntoView({block:'center'});}});};
     $('sgo').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>load(x,+b.dataset.v,slow));
     $('sgk').onclick=()=>{stopExercise();guideBox($('sgx'),[...new Set(cs)]);};
     $('sgd').onclick=()=>{if(prog.songs[x.id])delete prog.songs[x.id];else prog.songs[x.id]=Date.now();saveProg();
@@ -2496,30 +2499,37 @@ function viewStrums(){
   main.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;prog.lang=lang;all=false;saveProg();list();});
   inp.onchange=draw;draw();
 }
-/* ----- tap along with the record, so the player runs at the speed of that version ----- */
-function tapBox(box,x,done){
-  stopExercise();let taps=[],got=0,six=songIn(x)===6;
-  const draw=()=>{
-    box.innerHTML=`<p class="lread" style="margin:12px 0 10px">Play the song on another phone or a speaker. ${six?'Tap only the strong beats: ONE two three FOUR five six.':'Tap once on every beat, as if you were clapping along.'} Tap at least 8 times.</p>
-      <button class="btn" id="tpb" style="width:100%;min-height:84px;touch-action:manipulation">Tap here</button>
-      <p class="lsay" id="tps" role="status"></p>
-      <div class="btns"><button class="chip ${six?'':'on'}" data-in="4">Counts in 4</button><button class="chip ${six?'on':''}" data-in="6">Counts in 6</button></div>
-      <div class="btns" style="margin-top:9px"><button class="btn small" id="tpk" disabled>Use this speed</button><button class="btn ghost small" id="tph" disabled>Half</button><button class="btn ghost small" id="tpd" disabled>Double</button>${prog.tempo[x.id]||prog.meter[x.id]?'<button class="btn ghost small" id="tpr">Undo my changes</button>':''}</div>`;
-    const $=i=>document.getElementById(i);
-    const show=b=>{got=b;$('tps').textContent=b+' beats a minute';$('tpk').disabled=false;$('tph').disabled=b/2<40;$('tpd').disabled=b*2>140;};
-    $('tpb').onpointerdown=()=>{const now=performance.now();if(taps.length&&now-taps[taps.length-1]>3000)taps=[];taps.push(now);if(taps.length>24)taps.shift();
-      if(taps.length<8){$('tps').textContent=taps.length+' of 8';return;}
-      show(tapBpm(taps.slice(1).map((t,i)=>t-taps[i]),six));};
-    $('tph').onclick=()=>show(Math.round(got/2));$('tpd').onclick=()=>show(got*2);
-    box.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{six=b.dataset.in==='6';taps=[];got=0;draw();$('tpk').disabled=(six?6:4)===songIn(x);});
-    $('tpk').onclick=()=>{if(got)prog.tempo[x.id]=got;const m=six?6:4;if(m===x.m)delete prog.meter[x.id];else prog.meter[x.id]=m;saveProg();toast('Saved for this song');done();};
-    if($('tpr'))$('tpr').onclick=()=>{delete prog.tempo[x.id];delete prog.meter[x.id];saveProg();done();};
-  };
-  draw();
+/* ----- the real song, with a pad under it to tap the beat ----- */
+const ytId=u=>(String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/)||[])[1];
+function tapBox(box,x,on){
+  stopExercise();let taps=[];const six=songIn(x)===6;
+  const vid=()=>prog.vids[x.id]||VIDS[x.id]||'',find='https://www.youtube.com/results?search_query='+encodeURIComponent(x.t+' '+x.f+' song');
+  box.innerHTML=`<div id="tpv"></div>
+    <button class="btn" id="tpb" style="width:100%;min-height:76px;touch-action:manipulation;margin-top:9px">Tap here with the beat</button>
+    <p class="lsay" id="tps" role="status">${six?'Tap the two strong beats: ONE two three FOUR five six.':'Tap once on every beat, like clapping along.'}</p>
+    <div class="btns"><button class="btn small" id="tpg">Strum now: press on ONE</button><button class="chip" id="tph">Half speed</button><button class="chip" id="tpd">Double speed</button>
+      <button class="chip" id="tpm">Count in ${six?4:6}</button><button class="chip" id="tpr">Undo my changes</button></div>
+    <div class="btns" style="margin:9px 0 14px"><button class="chip" id="tpo">Find it on YouTube</button><button class="chip" id="tpa">Paste another video</button></div>`;
+  const $=i=>document.getElementById(i);
+  const show=()=>{const v=vid();$('tpv').innerHTML=v?ytFrame({vid:v,name:x.t}).replace('loading="lazy"',''):'<p class="lread" style="margin:0">I do not have a video for this one yet. Find it on YouTube, copy its link, then press Paste another video. I will remember it.</p>';};
+  const save=(b,t)=>{prog.tempo[x.id]=b;saveProg();on.speed();$('tps').textContent=t||b+' beats a minute, saved for this song.';mark();};
+  const mark=()=>{const b=songBpm(x);$('tph').disabled=b/2<40;$('tpd').disabled=b*2>140;$('tpr').style.display=prog.tempo[x.id]||prog.meter[x.id]||prog.vids[x.id]?'':'none';};
+  $('tpb').onpointerdown=()=>{const now=performance.now();if(taps.length&&now-taps[taps.length-1]>3000)taps=[];taps.push(now);if(taps.length>24)taps.shift();
+    if(taps.length<8){$('tps').textContent='Keep going: '+taps.length+' of 8';return;}
+    save(tapBpm(taps.slice(1).map((t,i)=>t-taps[i]),six));};
+  $('tph').onclick=()=>{taps=[];save(Math.round(songBpm(x)/2));};$('tpd').onclick=()=>{taps=[];save(songBpm(x)*2);};
+  $('tpm').onclick=()=>{const m=six?4:6;if(m===x.m)delete prog.meter[x.id];else prog.meter[x.id]=m;saveProg();on.meter();};
+  $('tpr').onclick=()=>{delete prog.tempo[x.id];delete prog.meter[x.id];delete prog.vids[x.id];saveProg();on.meter();};
+  $('tpg').onclick=()=>on.go();
+  $('tpo').onclick=()=>window.open(find,'_blank');
+  $('tpa').onclick=()=>{const u=prompt('Paste the YouTube link');if(!u)return;const v=ytId(u);if(!v){toast('That does not look like a YouTube link');return;}prog.vids[x.id]=v;saveProg();show();mark();};
+  show();mark();box.scrollIntoView({block:'start'});
 }
 /* ----- songs to practise -----
    language | title | film or singer | rhythm (4 or 6) | beats a minute | chords, one a bar, / between verse and chorus | marks:
    ~ the chords, or the order they come in, did not come from a published sheet, = the speed is a published one for a recording. Other speeds are rough. */
+/* a YouTube upload of each song, found by search */
+const VIDS={'h-tum-hi-ho':'IJq0yyWug1k','h-khairiyat':'DMRRC0rwO_I','h-pal-pal-dil-ke-paas':'QwLQ4_gkvsE','h-musafir-hoon-yaaron':'DgKTvq29Li0','h-kesariya':'6RdS6wLu7RY','h-lag-ja-gale':'TFr6G5zveS8','b-coffee-house':'yYKHuW_FS_U','b-amake-amar-moto-thakte-dao':'HiqKKznBfnM','b-purano-sei-diner-kotha':'aL0Ustx5AuM','b-bojhena-shey-bojhena':'J2JQQm1h6xQ','h-roop-tera-mastana':'MQvRCyenPmo','h-kal-ho-naa-ho':'g0eO74UmRBs','h-tujhe-dekha-to':'BfcD0R1sn-Q','h-kuch-kuch-hota-hai':'S9DsCP9Th7Y','h-channa-mereya':'284Ov7ysmfA','h-tum-se-hi':'55HzptaZbfk','h-pehla-nasha':'LzXLcKbbDTw','h-give-me-some-sunshine':'2T1_Z2JA0b4','h-raataan-lambiyan':'axlugHHFc0U','h-tujhe-kitna-chahne-lage':'AgX2II9si7w','h-ajeeb-dastan-hai-yeh':'VEY2Szh0dEM','h-ek-ajnabee-haseena-se':'7jZVZQl8Qfg','h-baarishein':'tYqZK7bq5Bs','h-husn':'gJLVTKhTnog','b-bondhu-chol':'vxbDqKc7kHA','b-boba-tunnel':'GeX_hFhdD8k','b-benche-thakar-gaan':'5qOiHmj9tRU','b-nilanjana':'YYoVSUB9tDI','b-tomay-dilam':'T0cX34R2nak','b-prithibita-naki-chhoto-hote-hote':'-0BWNWDpvkc','b-mary-ann':'Uf5MXaLuh6Q','b-mon-majhi-re':'uSRT9h60R2k','b-hasnuhana':'h1PMLoiiliA','b-shei-tumi':'EjohbHlqQ5Y','b-ami-chini-go-chini-tomare':'fiSIjkqtaC8','b-majhe-majhe-tobo-dekha-pai':'-gYzHEDm8e4','b-ei-meghla-dine-ekla':'B3b8aw498WM','b-ei-poth-jodi-na-shesh-hoy':'TahJ8Wm2u_I','b-hoyto-tomari-jonno':'WkhQcqD2jB0','b-ekla-cholo-re':'OamTp1NT0UM'};
 const SONGS=`
 h|Tum Hi Ho|Aashiqui 2|4|94|Am F G E7 / Am Dm G F|=
 h|Pal Pal Dil Ke Paas|Blackmail|4|121|F Am C F / Bb C F F|=
