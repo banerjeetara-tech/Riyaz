@@ -1864,7 +1864,7 @@ async function showSpace(){
 let lessons=[],prog=null;
 async function loadLearn(){
   lessons=(await S.get('lessons'))||[];
-  if(!prog) prog=Object.assign({days:{},done:{},best:{},chords:{},strums:{}},(await S.get('learn'))||{});
+  if(!prog) prog=Object.assign({days:{},done:{},best:{},chords:{},strums:{},songs:{}},(await S.get('learn'))||{});
 }
 const saveLessons=()=>S.set('lessons',lessons);
 const saveProg=()=>S.set('learn',prog);
@@ -2159,28 +2159,28 @@ function noteBox(box,notes,done){
    A pattern is one bar cut into even slots. D down, U up, X chuck, - nothing.
    Picking patterns have a space between slots and name the strings: 0 G, 1 C, 2 E, 3 A. */
 const STRUMS=[
-  {g:'strum',n:'Steady downs',p:'D-D-D-D-',how:'Down on every number. Loose wrist, same loudness each time.'},
-  {g:'strum',n:'Down up',p:'DUDUDUDU',how:'Down on the numbers, up on the “ands”. The hand never stops swinging.'},
-  {g:'strum',n:'Down, down-up',p:'D-DUD-DU',how:'Down, down-up, down, down-up. The first strum of each half is long.'},
-  {g:'strum',n:'Island',p:'D-DU-UDU',how:'Down, down-up, up-down-up. On beat three the hand goes down but misses the strings.'},
-  {g:'strum',n:'Ballad',p:'D---D-DU',how:'Let the first strum ring for two beats, then down, down-up. Good for slow songs.'},
-  {g:'strum',n:'Push',p:'D-DU-UD-',how:'Like the island strum, but it rests at the end. Leaves room for the voice.'},
-  {g:'strum',n:'Off-beat',p:'-D-D-D-D',how:'Nothing on the number, a short strum on the “and”. Tap your foot on the numbers.'},
-  {g:'strum',n:'Shuffle',p:'DUDUDUDU',swing:1,how:'Down-up, but long-short, long-short, like a skip.'},
-  {g:'strum',n:'Waltz',p:'D-DUDU',how:'Three beats: a firm down on one, then lighter down-up, down-up.'},
-  {g:'strum',n:'Six-beat sway',p:'D-DUDU',six:1,how:'Six quick counts, leaning on one and four. Suits Dadra-style songs.'},
-  {g:'strum',n:'Sixteens',p:'D-DUD-DUD-DUD-DU',div:4,how:'Four small slots in each beat: down, down-up. Small wrist movement, start very slow.'},
-  {g:'chuck',n:'Chuck on 2 and 4',p:'D-X-D-X-',how:'Strum, chuck, strum, chuck. The chuck replaces the clap of a drum.'},
-  {g:'chuck',n:'Chuck and up',p:'D-XUD-XU',how:'After each chuck, lift the hand and brush up. The up strum rings, the chuck does not.'},
-  {g:'chuck',n:'Down-up chuck',p:'DUXUDUXU',how:'The hand swings the whole time. Beats two and four land as chucks.'},
-  {g:'chuck',n:'Island chuck',p:'D-XU-UXU',how:'The island strum with a chuck on two and four. The most used chuck pattern there is.'},
-  {g:'chuck',n:'Six-beat chuck',p:'D-DXDU',six:1,how:'Lean on one, chuck on four.'},
-  {g:'pick',n:'Roll up',p:'0 1 2 3 0 1 2 3',how:'Thumb plays G then C, index plays E, middle plays A. Let every string ring into the next.'},
-  {g:'pick',n:'Up and back',p:'0 1 2 3 2 1',six:1,how:'Up the strings and back down, in six. A gentle pattern for slow songs.'},
-  {g:'pick',n:'Inside out',p:'0 2 1 3 0 2 1 3',how:'Thumb, index, thumb, middle. The thumb and fingers take turns.'},
-  {g:'pick',n:'Pinch and roll',p:'13 2 0 2 13 2 0 2',how:'Pinch C and A together with thumb and middle, then index, thumb, index.'},
-  {g:'pick',n:'Travelling thumb',p:'1 - 0 2 1 3 0 2',how:'The thumb keeps the beat, C then G, while the fingers fill in between.'},
-  {g:'pick',n:'Travis style',p:'13 - 0 2 1 3 0 2',how:'The travelling thumb, with a pinch to start each bar. Learn that one first.'}
+  {g:'strum',n:'Steady downs',at:75,p:'D-D-D-D-',how:'Down on every number. Loose wrist, same loudness each time.'},
+  {g:'strum',n:'Down up',at:85,p:'DUDUDUDU',how:'Down on the numbers, up on the “ands”. The hand never stops swinging.'},
+  {g:'strum',n:'Down, down-up',at:90,p:'D-DUD-DU',how:'Down, down-up, down, down-up. The first strum of each half is long.'},
+  {g:'strum',n:'Island',at:100,p:'D-DU-UDU',how:'Down, down-up, up-down-up. On beat three the hand goes down but misses the strings.'},
+  {g:'strum',n:'Ballad',at:65,p:'D---D-DU',how:'Let the first strum ring for two beats, then down, down-up. Good for slow songs.'},
+  {g:'strum',n:'Push',at:95,p:'D-DU-UD-',how:'Like the island strum, but it rests at the end. Leaves room for the voice.'},
+  {g:'strum',n:'Off-beat',at:110,p:'-D-D-D-D',how:'Nothing on the number, a short strum on the “and”. Tap your foot on the numbers.'},
+  {g:'strum',n:'Shuffle',at:105,p:'DUDUDUDU',swing:1,how:'Down-up, but long-short, long-short, like a skip.'},
+  {g:'strum',n:'Waltz',at:90,three:1,p:'D-DUDU',how:'Three beats: a firm down on one, then lighter down-up, down-up.'},
+  {g:'strum',n:'Six-beat sway',at:80,p:'D-DUDU',six:1,how:'Six quick counts, leaning on one and four. Suits Dadra-style songs.'},
+  {g:'strum',n:'Sixteens',at:60,p:'D-DUD-DUD-DUD-DU',div:4,how:'Four small slots in each beat: down, down-up. Small wrist movement, start very slow.'},
+  {g:'chuck',n:'Chuck on 2 and 4',at:85,p:'D-X-D-X-',how:'Strum, chuck, strum, chuck. The chuck replaces the clap of a drum.'},
+  {g:'chuck',n:'Chuck and up',at:95,p:'D-XUD-XU',how:'After each chuck, lift the hand and brush up. The up strum rings, the chuck does not.'},
+  {g:'chuck',n:'Down-up chuck',at:100,p:'DUXUDUXU',how:'The hand swings the whole time. Beats two and four land as chucks.'},
+  {g:'chuck',n:'Island chuck',at:105,p:'D-XU-UXU',how:'The island strum with a chuck on two and four. The most used chuck pattern there is.'},
+  {g:'chuck',n:'Six-beat chuck',at:100,p:'D-DXDU',six:1,how:'Lean on one, chuck on four.'},
+  {g:'pick',n:'Roll up',at:70,p:'0 1 2 3 0 1 2 3',how:'Thumb plays G then C, index plays E, middle plays A. Let every string ring into the next.'},
+  {g:'pick',n:'Up and back',at:65,p:'0 1 2 3 2 1',six:1,how:'Up the strings and back down, in six. A gentle pattern for slow songs.'},
+  {g:'pick',n:'Inside out',at:75,p:'0 2 1 3 0 2 1 3',how:'Thumb, index, thumb, middle. The thumb and fingers take turns.'},
+  {g:'pick',n:'Pinch and roll',at:70,p:'13 2 0 2 13 2 0 2',how:'Pinch C and A together with thumb and middle, then index, thumb, index.'},
+  {g:'pick',n:'Travelling thumb',at:80,p:'1 - 0 2 1 3 0 2',how:'The thumb keeps the beat, C then G, while the fingers fill in between.'},
+  {g:'pick',n:'Travis style',at:85,p:'13 - 0 2 1 3 0 2',how:'The travelling thumb, with a pinch to start each bar. Learn that one first.'}
 ];
 STRUMS.forEach(s=>{s.id=s.n.toLowerCase().replace(/[^a-z0-9]+/g,'-');s.slots=s.p.includes(' ')?s.p.split(' '):[...s.p];s.div=s.div||2;});
 const GROUPS=[['strum','Strumming'],['chuck','Chuck'],['pick','Finger picking']];
@@ -2258,7 +2258,7 @@ function strumBox(box,o){
     q('.lbpm').textContent=bpm+' beats a minute';q('.lsnd').textContent=chordOn?'click only':'sound and click';
     const on=q('.lpats .on');q('.lpats').scrollLeft=Math.max(0,on.offsetLeft-q('.lpats').offsetLeft-60);
     shown=-1;grid(seq[0]);now(0);};
-  const pick=s=>{const was=run;stopExercise();pat=s;say(prog.strums[s.id]?'Your best timing: '+prog.strums[s.id]+'%':'');paint();if(was==='play')start();};
+  const pick=s=>{const was=run;stopExercise();pat=s;if(o.onPat)o.onPat(s);say(prog.strums[s.id]?'Your best timing: '+prog.strums[s.id]+'%':'');paint();if(was==='play')start();};
   /* bars: 0 plays until stopped. onSlot is told the true time of each stroke */
   function engine(bars,quiet,onSlot,onEnd){
     const ac=audio(),n=pat.slots.length,per=pat.six?1:pat.div,beats=n/per;let slot=0,bar=0,t=ac.currentTime+0.2,left=beats,queue=[],ring=null,over=false;
@@ -2451,14 +2451,163 @@ function viewStrums(){
   song=null;screen='learn';paintNav();main.scrollTop=0;
   head('Strum, chuck and pick',STRUMS.filter(s=>(prog.strums[s.id]||0)>=85).length+' of '+STRUMS.length+' in time',viewLearn,null);
   main.innerHTML=`<div class="field"><label for="sch">Chords, one bar each</label><input id="sch" autocapitalize="off" autocomplete="off" value="${esc(prog.free||'C Am F G7')}"></div>
-    <section class="card" id="sbx"></section>
-    <p class="hint">Get a tick by scoring 85% or more in the timing check. Arrow down is towards the floor, arrow up is towards your chin. ✕ is a chuck.</p>`;
-  const inp=document.getElementById('sch'),draw=()=>{
+    <div id="sgo"></div><section class="card" id="sbx"></section>
+    <p class="hint">Get a tick by scoring 85% or more in the timing check. Arrow down is towards the floor, arrow up is towards your chin. ✕ is a chuck.</p>
+    <h3 class="lh" id="sgh"></h3><div class="btns" style="margin-bottom:9px"><button class="chip" data-l="h">Bollywood</button><button class="chip" data-l="b">Bengali</button></div>
+    <p class="hint" style="margin:0 0 9px">Chosen by rhythm, nearest speed first. Tap a song to load its chords into the player above.</p>
+    <section class="card" id="sgl"></section>`;
+  const $=i=>document.getElementById(i),inp=$('sch');
+  let pat=STRUMS[0],lang=prog.lang||'h',all=false,cur=null;
+  const box=(cs,bpm)=>{stopExercise();strumBox($('sbx'),{chords:cs,pat:pat.id,bpm,onPat:s=>{pat=s;all=false;list();}});};
+  const draw=()=>{
     const cs=inp.value.split(/[\s,|]+/).map(tidyChord).filter(Boolean),odd=cs.find(c=>!chordShape(c));
     if(!cs.length||odd){toast(odd?'I do not know the chord '+odd:'Type some chords first');return;}
-    prog.free=inp.value.trim();saveProg();stopExercise();strumBox(document.getElementById('sbx'),{chords:cs,pat:'D-D-D-D-',bpm:60});};
+    prog.free=inp.value.trim();saveProg();cur=null;$('sgo').innerHTML='';box(cs,60);list();};
+  function list(){
+    const s=songsFor(pat,lang),show=all?s:s.slice(0,24);
+    $('sgh').textContent='Songs for '+pat.n;
+    main.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+    $('sgl').innerHTML=show.map(x=>`<button class="lstep" data-s="${x.id}"><span class="lnum">${prog.songs[x.id]?'✓':x===cur?'♪':'○'}</span><span class="lt"><b>${esc(x.t)}</b>
+      <span>${esc(x.f)} · ${esc([...new Set(x.parts.flat())].join(' '))}</span></span></button>`).join('')
+      +(s.length>show.length?`<button class="btn ghost small" id="sgm">Show all ${s.length}</button>`:'');
+    if($('sgm'))$('sgm').onclick=()=>{all=true;list();};
+    $('sgl').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>load(s.find(x=>x.id===b.dataset.s)));
+  }
+  function load(x,part){
+    cur=x;const cs=x.parts[part||0];
+    $('sgo').innerHTML=`<section class="card"><div class="chead"><h3 style="cursor:default">${esc(x.t)}</h3><span class="folded">${esc(x.f)}</span></div>
+      <p class="lread" style="margin:0 0 10px">${x.parts.length>1?'Verse and chorus use different chords. Learn one, then the other.':'The same chords go round and round.'} Simple version in an easy ukulele key, so it may not match the record.${x.own?' I did not find a chord sheet for this one, so these chords are a guess that fits the style. Check them by ear.':''}</p>
+      <div class="btns">${x.parts.length>1?x.parts.map((_,i)=>`<button class="chip ${i===(part||0)?'on':''}" data-v="${i}">${['Verse','Chorus'][i]||'Part '+(i+1)}</button>`).join(''):''}
+        <button class="chip" id="sgk">Learn the chords</button><button class="chip ${prog.songs[x.id]?'on':''}" id="sgd">${prog.songs[x.id]?'✓ I can play this':'I can play this'}</button>
+        <button class="chip" id="sgy">Find on YouTube</button></div><div id="sgx" class="lex"></div></section>`;
+    $('sgo').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>load(x,+b.dataset.v));
+    $('sgk').onclick=()=>{stopExercise();guideBox($('sgx'),[...new Set(cs)]);};
+    $('sgd').onclick=()=>{if(prog.songs[x.id])delete prog.songs[x.id];else prog.songs[x.id]=Date.now();saveProg();
+      $('sgd').classList.toggle('on',!!prog.songs[x.id]);$('sgd').textContent=prog.songs[x.id]?'✓ I can play this':'I can play this';list();};
+    /* she can paste the link she likes into Learn from a video, to play along with the real song */
+    $('sgy').onclick=()=>window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(x.t+' '+x.f),'_blank');
+    box(cs,Math.min(140,Math.max(40,Math.round(x.b*0.8))));list();main.scrollTop=0;
+  }
+  main.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;prog.lang=lang;all=false;saveProg();list();});
   inp.onchange=draw;draw();
 }
+/* ----- songs to practise -----
+   language | title | film or singer | rhythm (4 or 6) | beats a minute | chords, one a bar, / between verse and chorus | ~ when
+   the chords did not come from a published sheet. Rhythm and speed are approximate. */
+const SONGS=`
+h|Tum Hi Ho|Aashiqui 2|4|94|Am F G E7 / Am Dm G F
+h|Pal Pal Dil Ke Paas|Blackmail|4|105|F Am C F / Bb C F F
+h|Musafir Hoon Yaaron|Parichay|4|120|C F C F / C Bb C C
+h|Chala Jaata Hoon|Mere Jeevan Saathi|4|135|D G D A / D A G D
+h|Ek Ajnabee Haseena Se|Ajnabee|4|125|F Bb C F / Dm C G F
+h|Mere Samne Wali Khidki Mein|Padosan|4|115|G D Em C / G Am C G
+h|Raat Kali Ek Khwab Mein Aayi|Buddha Mil Gaya|4|110|G C G F / G Dm G C
+h|Tum Se Hi|Jab We Met|4|105|G D C C / G Bm C D
+h|Give Me Some Sunshine|3 Idiots|4|98|C F G C
+h|Papa Kehte Hain|Qayamat Se Qayamat Tak|4|120|C Am F G
+h|Pehla Nasha|Jo Jeeta Wohi Sikandar|4|74|C Am F G
+h|Kal Ho Naa Ho|Kal Ho Naa Ho|4|85|C Am F G / Dm G Em Am
+h|Kuch Kuch Hota Hai|Kuch Kuch Hota Hai|4|91|G Em C D / Em Am D G
+h|Tujhe Dekha To|Dilwale Dulhania Le Jayenge|4|95|G D Em C
+h|Raabta|Agent Vinod|4|100|G Em C D
+h|Shayad|Love Aaj Kal|4|90|Em C G D / Am D G Em
+h|Phir Le Aaya Dil|Barfi|4|75|G D C G / Em C G D
+h|Channa Mereya|Ae Dil Hai Mushkil|4|92|Am F Dm C / C F Dm G
+h|Gaata Rahe Mera Dil|Guide|4|125|C F G C
+h|Phir Se Ud Chala|Rockstar|4|118|G C G C / Em C G G
+h|Lehra Do|83|4|130|G C G D / Em C G D
+h|Roobaroo|Rang De Basanti|4|110|G C D Em
+h|Roop Tera Mastana|Aradhana|4|108|C Bb C Bb
+h|Zinda Hoon|Lootera|4|85|C Am F C / Dm C F C
+h|Hawayein|Jab Harry Met Sejal|4|96|C F G C / F Dm C C
+h|Do Dil Mil Rahe Hain|Pardes|4|76|G C G G / G Am C G
+h|Ek Din Aap Yun|Yes Boss|4|102|G D C G / C D G G
+h|Jaan Meri Ja Rahi Sanam|Lucky|4|100|G Am C D
+h|Ajeeb Dastan Hai Yeh|Dil Apna Aur Preet Parai|6|110|C C Dm F C G C C / F C F C C G C C
+h|Lag Ja Gale|Woh Kaun Thi|6|80|G Em G D / C D Am G
+h|Rahen Na Rahen Hum|Mamta|6|90|G Am D G / Em C Am D
+h|Kahin Door Jab Din Dhal Jaye|Anand|6|85|C Dm F G / C Am F G
+h|Hothon Se Chhu Lo Tum|Prem Geet|6|88|C G Em D
+h|Tumko Dekha To Yeh Khayal Aaya|Saath Saath|6|90|C Am F G
+h|Jeena Yahan Marna Yahan|Mera Naam Joker|6|100|Am Am E7 Am / G G E7 Am
+h|Dekha Ek Khwab|Silsila|6|105|C F G C
+h|Baharon Phool Barsao|Suraj|6|110|Am E7 Am E7 / A D E7 A
+h|O Bedardeya|Tu Jhoothi Main Makkaar|6|72|G Em C D / Am C G D
+h|Kaun Tujhe|M.S. Dhoni|6|70|Am G Em F
+h|Yeh Jism|Jism 2|6|68|Am Dm G F
+h|Yeh Raaten Yeh Mausam|Dilli Ka Thug|6|95|Am Dm G C / F Dm E7 Am
+h|Dil Hai Ke Manta Nahin|Dil Hai Ke Manta Nahin|6|98|Em Am D G
+h|Aap Ki Aankhon Mein Kuch|Ghar|6|84|C Am Dm G / F C G7 C
+h|Bolna|Kapoor and Sons|6|78|C Am F G / Dm G C Am|~
+h|Suhana Safar Aur Yeh Mausam|Madhumati|6|120|C C G C / F C G C|~
+h|Phoolon Ka Taron Ka|Hare Rama Hare Krishna|6|115|G C G D / G D C G|~
+h|Chand Si Mehbooba Ho Meri|Himalay Ki God Mein|6|100|C F C G / C F G C|~
+h|Chalo Dildar Chalo|Pakeezah|6|75|C F C G / F C G C|~
+h|Chanda Hai Tu|Aradhana|6|108|C Am F G / C F G C|~
+h|Gori Tera Gaon Bada Pyara|Chitchor|6|102|C F G C / Am F G C|~
+h|Deewana Hua Badal|Kashmir Ki Kali|6|112|C Am F G / F G C C|~
+h|Bheegi Bheegi Raaton Mein|Ajnabee|6|92|Am Dm G C / Am F E7 Am|~
+b|Tania|Anjan Dutt|4|95|G C G D / Em C D G
+b|Bela Bose|Anjan Dutt|4|90|C Am G C / F G C Am
+b|Tumi Na Thakle|Anjan Dutt|4|105|Em Am Em B7 / C D C B7
+b|Ami Brishti Dekhechi|Anjan Dutt|4|80|C Am G F / E7 Am E7 Am
+b|Amar Janala|Anjan Dutt|4|82|C Am C G / F C F G
+b|Mary Ann|Anjan Dutt|4|86|C Em F C / C G C F
+b|Purono Guitar|Anjan Dutt|4|84|C Am G C / F C G C
+b|Aaj Boshonto|Anjan Dutt|4|82|C G F C
+b|Benche Thakar Gaan|Anupam Roy|4|92|C Am F G / C F Am G
+b|Agomonir Gaan|Anupam Roy|4|98|C Em Am Bb
+b|Alote Alote Dhaka|Anupam Roy|4|100|Em D C Em / D Am C Em
+b|Phanka Frame|Anupam Roy|4|104|G C D G / G Am G G
+b|Tomay Dilam|Mohiner Ghoraguli|4|74|Am G F E7 / Am F E7 Am
+b|Neel Sagore|Mohiner Ghoraguli|4|100|Em B7 Em B7 / Em D C B7
+b|Bhalobashi Tomay Tai Janai Gane|Mohiner Ghoraguli|4|88|C G C G / Am G F C
+b|Ghore Pherar Gaan|Mohiner Ghoraguli|4|116|Am Dm F E7 / Gm Bb Am Am
+b|Porashonay Jolanjali|Mohiner Ghoraguli|4|112|C F G C
+b|Kotha Diya Bondhu|Mohiner Ghoraguli|4|94|Am G F E7
+b|Take Joto Tarai|Mohiner Ghoraguli|4|108|C F C F / E7 Am E7 Am
+b|Nilanjana|Nachiketa|4|78|Am Am G F / Am G F E7
+b|Briddhashrom|Nachiketa|4|80|Am F C Dm
+b|Jokhon Shomoy Thomke Daray|Nachiketa|4|115|Em D Em D / C Em D Em
+b|Tare Bole Dio|Hemanta Mukherjee|4|97|C G F C / F G C C
+b|Oliro Kotha Shune|Hemanta Mukherjee|4|99|C G F C / C F F C
+b|Ei Meghla Dine Ekla|Hemanta Mukherjee|4|110|C F C G / F C G C
+b|Coffee House|Manna Dey|4|112|C Am Dm G
+b|Jodi Himaloy Alpser|Manna Dey|4|95|C Am G Em
+b|Setai Satyi|Rupankar Bagchi|4|85|G D Bm C / Em C D G
+b|Bojhena Shey Bojhena|Bojhena Shey Bojhena|4|88|Am Dm G C / C Em Bb Am
+b|Faguner Mohonay|Bhoomi|4|120|Am Am G Am / Am F G Am
+b|Tomake Chai|Kabir Suman|4|72|C Am F G
+b|Bhalobese Sokhi|Rabindrasangeet|4|76|C G Am F
+b|Majhe Majhe Tobo Dekha Pai|Rabindrasangeet|4|70|C G F C
+b|Purano Sei Diner Kotha|Rabindrasangeet|6|85|C Am C F C Am G C
+b|Ami Chini Go Chini Tomare|Rabindrasangeet|6|80|C Am C Dm / C Em Am C
+b|Phule Phule Dhole Dhole|Rabindrasangeet|6|90|C F G C / Am F G C
+b|O Je Mane Na Mana|Rabindrasangeet|6|78|C F C C / F G C Am
+b|Jokhon Porbe Na Mor Payer Chinho|Rabindrasangeet|6|105|G G D G / Em D C G
+b|Aguner Poroshmoni|Rabindrasangeet|6|74|G D G C / G D Em G
+b|Kotobaro Bhebechinu|Rabindrasangeet|6|76|G D C G / Em G D C
+b|Hey Sokha Momo Hridaye|Rabindrasangeet|6|72|C F C C / Am Dm F C
+b|Dariye Achho Tumi|Rabindrasangeet|6|82|C G D G / G C Em D
+b|Ekla Cholo Re|Rabindrasangeet|6|112|C G C G / Dm F G C
+b|Ektuku Chhoya Lage|Rabindrasangeet|6|88|Am F Am G / C Em G F
+b|Momo Chitte|Rabindrasangeet|6|120|C F C C
+b|Aha Aji E Basante|Rabindrasangeet|6|95|G D Em C
+b|Amay Proshno Kore Neel Dhrubotara|Hemanta Mukherjee|6|84|F Gm F Bb / C Am F F
+b|Hoyto Tomari Jonno|Manna Dey|6|71|F Gm C F / Dm Gm C F
+b|Prithibita Naki Chhoto Hote Hote|Mohiner Ghoraguli|6|68|Am Em F Am / Em D C B7
+b|Dhono Dhanno Pushpe Bhora|D. L. Roy|6|92|G C G D
+b|Ei Poth Jodi Na Shesh Hoy|Saptapadi|6|100|C Am Dm G / F G C C|~
+b|Sedin Dujone|Rabindrasangeet|6|90|C F C G / Am F G C|~
+b|Gram Chhara Oi Ranga Matir Poth|Rabindrasangeet|6|108|C F C G / C Am F G|~
+b|Amar Shonar Bangla|Rabindrasangeet|6|78|C F G C / Am F C G|~
+b|Tomar Khola Hawa|Rabindrasangeet|6|102|G C G D / Em C D G|~
+b|Amra Shobai Raja|Rabindrasangeet|6|118|C F G C / F C G C|~
+b|Shono Go Dokhino Hawa|S. D. Burman|6|96|Am F G C / Dm G C Am|~
+`.trim().split('\n').filter(Boolean).map(l=>{const [g,t,f,m,b,c,own]=l.split('|').map(x=>x.trim());
+  return {id:g+'-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-'),l:g,t,f,m:+m,b:+b,own:!!own,parts:c.split('/').map(p=>p.trim().split(/\s+/))};});
+/* same rhythm as the pattern, nearest speed first */
+const songsFor=(pat,lang)=>SONGS.filter(s=>s.l===lang&&s.m===(pat.six||pat.three?6:4)).sort((a,b)=>Math.abs(a.b-pat.at)-Math.abs(b.b-pat.at));
 
 /* ----- the beginner course ----- */
 /* a note is [string, fret, word under it]; strings are 0 G, 1 C, 2 E, 3 A */
